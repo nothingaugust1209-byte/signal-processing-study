@@ -1,0 +1,263 @@
+<title>信号処理テスト道場</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="katex.min.css">
+<style>
+/* VOICE everyday study, with a game layer (XP, levels, stars, combos)
+   IDEA a stage-select map: the 4 transforms are linked worlds, chapters are stages to clear
+   PICTURE the transform map (Fourier, Laplace, DTFT, z) drawn large with progress stars; s/z-plane lab inside chapters
+   COLOUR white / deep night, ink, cobalt lead, sunny XP yellow, coral for poles & misses, mint for hits
+   TYPE M PLUS Rounded 1c (Japanese, display+text) + Space Grotesk for numbers
+   LAYOUT laptop: title+countdown row, big map, chapter cards in 3 cols; phone: stacked, map first */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f1e);--bg2:light-dark(#f2f4ff,#161a33);--card:light-dark(#ffffff,#141831);--ink:light-dark(#12142b,#eef0ff);--mute:light-dark(#5a5f80,#a3a8cc);--line:light-dark(#dde1f5,#2a2f55);--pri:light-dark(#2b3cff,#7f8bff);--pri2:light-dark(#e8ebff,#222a66);--xp:#ffc22e;--bad:light-dark(#e8364f,#ff6b81);--good:light-dark(#0d9e6e,#3ddc97);--goodbg:light-dark(#e3f8ef,#123528);--badbg:light-dark(#ffe9ec,#3a1620);--why:light-dark(#fff7dd,#2e2810)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "M PLUS Rounded 1c",system-ui,-apple-system,"Hiragino Sans",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.num{font-family:"Space Grotesk","M PLUS Rounded 1c",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.logo{font-weight:800;font-size:17px;white-space:nowrap;background:none;border:0;padding:0}
+.logo b{color:var(--pri)}
+.lv{margin-left:auto;display:flex;align-items:center;gap:10px}
+.lvbadge{background:var(--pri);color:#fff;border-radius:10px;padding:2px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.xpbar{width:clamp(80px,22vw,200px);height:10px;border-radius:6px;background:var(--pri2);overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--xp);border-radius:6px;transition:width .5s}
+.xptxt{font-size:13px;color:var(--mute);white-space:nowrap}
+@media(max-width:520px){.xptxt{display:none}}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.15;letter-spacing:-.01em;margin:0;font-weight:800}
+h2{font-size:24px;line-height:1.3;margin:0 0 12px;font-weight:800}
+h3{font-size:19px;margin:0 0 8px;font-weight:800}
+.hero{padding-block:28px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.hero p{margin:8px 0 0;color:var(--mute)}
+.count{text-align:right}
+.count .num{font-size:clamp(44px,9vw,72px);font-weight:700;line-height:1;color:var(--pri)}
+.count small{display:block;color:var(--mute);font-size:14px;margin-bottom:4px}
+.map{margin:16px 0 8px;background:var(--bg2);border-radius:24px;position:relative;aspect-ratio:16/8;min-height:300px;max-height:460px;width:100%}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .node{cursor:pointer}
+.map .node:hover rect{stroke-width:4}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding-block:8px 32px}
+.termh{font-size:20px;margin:18px 0 4px;padding-left:12px;border-left:5px solid var(--pri)}
+.ccard{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s}
+.ccard:hover{transform:translateY(-3px);border-color:var(--pri)}
+.ccard .no{font-size:13px;color:var(--pri);font-weight:800}
+.ccard .t{font-size:20px;font-weight:800;line-height:1.35}
+.ccard .s{color:var(--mute);font-size:14px}
+.ccard.lock{opacity:.55}
+.stars{color:var(--xp);font-size:20px;letter-spacing:2px}
+.stars .off{color:var(--line)}
+.meter{height:8px;border-radius:5px;background:var(--pri2);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--pri)}
+.chead{padding-block:22px 14px}
+.chead .back{background:none;border:0;color:var(--pri);font-weight:700;padding:0;margin-bottom:6px}
+.chead p{color:var(--mute);margin:6px 0 0}
+.tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;background:none;padding:12px 14px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--pri);border-color:var(--pri)}
+.pane{padding-block:20px 80px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px clamp(14px,3vw,24px);margin-bottom:16px}
+.box p{margin:0 0 10px}
+.yg{background:var(--bg2);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
+.yg div{margin:2px 0}
+.yg b{color:var(--pri)}
+.yg b::after{content:"：";color:var(--mute)}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:.6em 0}
+.katex{font-size:1.08em}
+.scene{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px}
+.scene .k{width:40px;height:40px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700}
+.scene.dim{opacity:.35}
+.nextbtn{border:0;background:var(--pri);color:#fff;padding:12px 22px;border-radius:14px;font-weight:800;min-height:48px}
+.nextbtn.alt{background:var(--pri2);color:var(--pri)}
+.nextbtn:active{transform:scale(.97)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.fcard .fn{font-weight:800;color:var(--pri);font-size:15px}
+.fcard .fm{position:relative;min-height:40px}
+.fcard .cover{position:absolute;inset:0;border-radius:10px;background:var(--pri2);color:var(--pri);border:0;font-weight:800;display:grid;place-items:center}
+.fcard .mean{font-size:15px;color:var(--mute)}
+.exlist{display:grid;gap:10px;margin-bottom:18px}
+.exbtn{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.exbtn .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:14px;font-weight:800}
+.exbtn.done .ck{background:var(--good);border-color:var(--good);color:#fff}
+.exbtn small{color:var(--mute);display:block;font-size:13px}
+.step{border-left:4px solid var(--pri);padding:4px 0 4px 14px;margin:14px 0;animation:pop .35s ease}
+.step .why{background:var(--why);border-radius:10px;padding:8px 12px;font-size:15px}
+.step .why::before{content:"なんで？ → ";font-weight:800;color:#c78a00}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.final{border:2px solid var(--good);background:var(--goodbg);border-radius:16px;padding:14px 18px;margin-top:16px}
+.final h3{color:var(--good)}
+.trap{border:2px dashed var(--bad);border-radius:16px;padding:12px 16px;margin-top:12px}
+.trap b{color:var(--bad)}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.combo{font-weight:800;color:var(--xp);font-size:15px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:12px 0}
+.ch{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px;min-height:56px;text-align:left;overflow-x:auto}
+.ch:hover{border-color:var(--pri)}
+.ch.ok{border-color:var(--good);background:var(--goodbg)}
+.ch.ng{border-color:var(--bad);background:var(--badbg)}
+.ch[disabled]{cursor:default}
+.res{font-weight:800;margin:6px 0}
+.res.ok{color:var(--good)}.res.ng{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:50;animation:pop .3s ease;white-space:nowrap}
+.boom{position:fixed;width:10px;height:10px;border-radius:2px;z-index:60;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+.lvup{position:fixed;inset:0;display:grid;place-items:center;z-index:70;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.lvup div{background:var(--pri);color:#fff;border-radius:28px;padding:28px 40px;text-align:center;animation:pop .4s ease}
+.lvup .num{font-size:64px;line-height:1}
+.lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:12px 0}
+.lab .fig{position:relative;aspect-ratio:1/1;background:var(--bg2);border-radius:16px}
+.lab .fig.wide{aspect-ratio:auto;height:220px;grid-column:1/-1}
+.lab .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.lab label{display:block;font-size:14px;font-weight:700}
+.lab input[type=range]{width:100%;accent-color:var(--pri);height:32px}
+.readout{font-size:15px;background:var(--bg2);border-radius:12px;padding:10px 14px}
+svg text{font-family:"M PLUS Rounded 1c",sans-serif}
+.soon{border:2px dashed var(--line);border-radius:20px;padding:18px;color:var(--mute)}
+.foot{color:var(--mute);font-size:13px;padding-bottom:40px}
+.reset{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.count{text-align:left}.map{aspect-ratio:4/5;max-height:none}}
+</style>
+
+<header class="top"><div class="wrap">
+  <button class="logo" onclick="go('home')">信号処理<b>道場</b></button>
+  <div class="lv"><span class="lvbadge" id="lvb">Lv.1</span><div class="xpbar"><i id="xpi" style="width:0"></i></div><span class="xptxt num" id="xpt">0 XP</span></div>
+</div></header>
+<main id="app"><div class="wrap" style="padding-block:40px">読み込み中…</div></main>
+
+<script src="katex.min.js"></script>
+<script src="auto-render.min.js"></script>
+<script>window.CH=[];</script>
+<script src="ch0.js"></script>
+<script src="ch1.js"></script>
+<script src="ch2.js"></script>
+<script src="ch3.js"></script>
+<script src="ch10.js"></script>
+<script src="ch11.js"></script>
+<script src="ch12.js"></script>
+<script src="labs.js"></script>
+<script src="labs2.js"></script>
+<script>
+{
+const KEY='sp-dojo-v1';
+let S={xp:0,done:{},ans:{},combo:0};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S=Object.assign(S,v);}catch(e){}
+if(window.claude?.hot?.data?.xp!=null)S=Object.assign(S,window.claude.hot.data);
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tx=v=>v==null?'':String(v).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$)/).map((p,i)=>i%2?p:p.replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>')).join('');
+const math=el=>{try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}};
+const lvOf=xp=>{let l=1,need=60,acc=0;while(xp>=acc+need){acc+=need;l++;need=Math.round(need*1.25)}return{l,cur:xp-acc,need}};
+const hud=()=>{const v=lvOf(S.xp);$('#lvb').textContent='Lv.'+v.l;$('#xpi').style.width=(100*v.cur/v.need)+'%';$('#xpt').textContent=S.xp+' XP';};
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1600)};
+const boom=(x,y)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#2b3cff','#ffc22e','#ff4d6d','#3ddc97'];for(let i=0;i<22;i++){const b=document.createElement('i');b.className='boom';const a=Math.random()*6.28,r=60+Math.random()*120;b.style.cssText=`left:${x}px;top:${y}px;background:${cs[i%4]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-40}px`;document.body.appendChild(b);setTimeout(()=>b.remove(),950)}};
+const gain=(key,n,why)=>{if(key&&S.done[key])return false;if(key)S.done[key]=1;const before=lvOf(S.xp).l;S.xp+=n;save();hud();toast(`+${n} XP  ${why||''}`);const after=lvOf(S.xp).l;if(after>before){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div><div>レベルアップ！</div><div class="num">Lv.${after}</div></div>`;o.onclick=()=>o.remove();document.body.appendChild(o);setTimeout(()=>o.remove(),1800);boom(innerWidth/2,innerHeight/2)}return true};
+const chStat=c=>{const st=c.story.length,sd=c.story.filter((_,i)=>S.done[c.id+'-s'+i]).length;const ed=c.examples.filter(e=>S.done[c.id+'-e'+e.id]).length;const pr=c.practice.length,pc=c.practice.filter((_,i)=>S.ans[c.id+'-p'+i]===1).length;let stars=0;if(st&&sd===st)stars++;if(c.examples.length&&ed===c.examples.length)stars++;if(pr&&pc/pr>=.8)stars++;const tot=st+c.examples.length+pr;return{stars,pct:tot?Math.round(100*(sd+ed+pc)/tot):0,sd,ed,pc}};
+const starH=n=>'<span class="stars">'+[0,1,2].map(i=>i<n?'★':'<span class="off">★</span>').join('')+'</span>';
+window.go=(h)=>{location.hash=h==='home'?'':h;if(h==='home')route()};
+let tab='story';
+function daysLeft(){const now=new Date();const t=new Date(2026,11,18);const a=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((t-a)/864e5)}
+
+function mapSVG(){
+  const byId=id=>window.CH.find(c=>c.id===id);
+  const N=[{id:'ch0',x:22,y:26,t:'フーリエ変換',s:'s = jω（虚軸だけ）',c:'#2b3cff'},{id:'ch1',x:78,y:26,t:'ラプラス変換',s:'s = σ+jω（平面全体）',c:'#2b3cff'},{id:'ch2dtft',x:22,y:74,t:'DTFT',s:'z = e^{jω}（単位円）',c:'#e8364f'},{id:'ch2',x:78,y:74,t:'z変換',s:'z = re^{jω}（平面全体）',c:'#e8364f'}];
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="4つの変換の関係マップ"></svg>`+
+  `<div id="mapnodes"></div>`;
+}
+function drawMap(){
+  const box=$('.map');if(!box)return;const W=box.clientWidth,H=box.clientHeight;const phone=W<520;
+  const nodes=[{id:'ch0',col:0,row:0,t:'フーリエ変換',s:'s = jω だけ見る'},{id:'ch1',col:1,row:0,t:'ラプラス変換',s:'s = σ + jω 全体'},{id:'ch2',col:0,row:1,t:'DTFT',s:'単位円の上だけ',sub:true},{id:'ch2',col:1,row:1,t:'z変換',s:'z = re^{jω} 全体'}];
+  const bw=Math.min(phone?W*0.40:W*0.30,260),bh=phone?84:92,mx=phone?W*0.27:W*0.25,my=H*0.27;
+  const pos=n=>({x:n.col?W-mx:mx,y:n.row?H-my:my});
+  const st=id=>{const c=window.CH.find(c=>c.id===id);return c?chStat(c).stars:0};
+  const arrow=(x1,y1,x2,y2,lab,col,lx,ly)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="3" marker-end="url(#ah)" stroke-dasharray="7 6"><animate attributeName="stroke-dashoffset" from="26" to="0" dur="1.2s" repeatCount="indefinite"/></line><text x="${lx}" y="${ly}" text-anchor="middle" font-size="${phone?13:15}" font-weight="700" fill="var(--ink)">${lab}</text>`;
+  const p=nodes.map(pos);
+  let s=`<svg width="${W}" height="${H}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>`;
+  s+=`<text x="16" y="28" font-size="14" font-weight="800" fill="var(--pri)">連続時間の世界</text><text x="16" y="${H-16}" font-size="14" font-weight="800" fill="var(--bad)">離散時間の世界（サンプリング後）</text>`;
+  s+=arrow(p[0].x+bw/2+6,p[0].y,p[1].x-bw/2-10,p[1].y,'減衰因子 e^(−σt) を掛ける →','var(--mute)',W/2,phone?p[0].y-bh/2-14:p[0].y-12);
+  s+=arrow(p[2].x+bw/2+6,p[2].y,p[3].x-bw/2-10,p[3].y,'減衰 r^(−n) を掛ける →','var(--mute)',W/2,phone?p[2].y+bh/2+24:p[2].y-12);
+  s+=arrow(p[0].x,p[0].y+bh/2+4,p[2].x,p[2].y-bh/2-10,'','var(--mute)',0,0)+`<text x="${p[0].x+10}" y="${H/2+5}" font-size="${phone?13:15}" font-weight="700" fill="var(--ink)">サンプリング</text>`;
+  s+=arrow(p[1].x,p[1].y+bh/2+4,p[3].x,p[3].y-bh/2-10,'','var(--mute)',0,0)+`<text x="${p[1].x+10}" y="${H/2+5}" font-size="${phone?13:15}" font-weight="700" fill="var(--ink)">z = eˢᵀ</text>`;
+  nodes.forEach((n,i)=>{const q=p[i];const col=n.row?'var(--bad)':'var(--pri)';const k=st(n.id);
+    s+=`<g class="node" data-go="${n.id}" tabindex="0" role="button"><rect x="${q.x-bw/2}" y="${q.y-bh/2}" width="${bw}" height="${bh}" rx="18" fill="var(--card)" stroke="${col}" stroke-width="2.5"/><text x="${q.x}" y="${q.y-10}" text-anchor="middle" font-size="${phone?16:19}" font-weight="800" fill="${col}">${n.t}</text><text x="${q.x}" y="${q.y+12}" text-anchor="middle" font-size="${phone?11.5:13}" fill="var(--mute)">${n.s.replace('e^{jω}','e^(jω)')}</text>${n.sub?'':`<text x="${q.x}" y="${q.y+34}" text-anchor="middle" font-size="16" fill="#ffc22e">${'★'.repeat(k)}<tspan fill="var(--line)">${'★'.repeat(3-k)}</tspan></text>`}</g>`});
+  s+='</svg>';box.innerHTML=s;
+  box.querySelectorAll('.node').forEach(g=>{g.onclick=()=>go(g.dataset.go);g.onkeydown=e=>{if(e.key==='Enter')go(g.dataset.go)}});
+}
+let mapRO=null;
+
+function home(){
+  const d=daysLeft();
+  $('#app').innerHTML=`<div class="wrap">
+  <section class="hero"><div><h1>信号処理 後期テスト道場</h1><p>後期のラプラス変換・z変換と、テストに入る前期のフーリエ級数〜FFTを、基礎から1ステージずつクリアしていこう。下のマップの箱をタップしてもステージに入れるよ。</p></div>
+  <div class="count"><small>テスト（12/18）まで</small><span class="num">${d>0?d:0}</span><span style="font-weight:800;font-size:22px;color:var(--pri)"> 日</span></div></section>
+  <div class="map" role="img" aria-label="フーリエ変換・ラプラス変換・DTFT・z変換の関係"></div>
+  ${[['後期','後期の範囲'],['前期','前期の範囲（テストに入る）']].map(([tm,lab])=>{const L=window.CH.filter(c=>(c.term||'後期')===tm);return L.length?`<h2 class="termh">${lab}</h2><section class="cards">${L.map(c=>{const t=chStat(c);return `<button class="ccard" onclick="go('${c.id}')"><span class="no">${c.label||'STAGE '+c.no}</span><span class="t">${esc(c.title)}</span><span class="s">${c.sub}</span>${starH(t.stars)}<div class="meter"><i style="width:${t.pct}%"></i></div><span class="s num">${t.pct}% クリア</span></button>`}).join('')}${tm==='後期'?'<div class="soon"><b>次のステージ</b><br>先生の新しい資料がアップされたら、ここに追加されるよ。</div>':''}</section>`:''}).join('')}
+  <p class="foot">★1 ストーリーを最後まで読む ／ ★2 例題を全部解き終える ／ ★3 練習問題を8割正解（1回目で正解したものだけカウント）。進み具合はこの端末のブラウザに保存されるよ。 <button class="reset" onclick="if(this.dataset.c){localStorage.removeItem('${KEY}');location.reload()}else{this.dataset.c=1;this.textContent='もう一度押すとリセット'}">記録をリセット</button></p></div>`;
+  math($('#app'));
+  mapRO?.disconnect();mapRO=new ResizeObserver(drawMap);mapRO.observe($('.map'));
+}
+
+function chapter(c){
+  const t=chStat(c);
+  $('#app').innerHTML=`<div class="wrap chead"><button class="back" onclick="go('home')">← マップに戻る</button><div class="row" style="justify-content:space-between"><div><span class="no" style="color:var(--pri);font-weight:800;font-size:13px">${c.label||'STAGE '+c.no}</span><h1 style="font-size:clamp(26px,5vw,38px)">${esc(c.title)}</h1></div>${starH(t.stars)}</div><p>${c.sub}</p></div>
+  <nav class="tabs"><div class="wrap">${[['story','ストーリー'],['formula','公式まとめ'],['ex','例題'],['prac','練習問題']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div></nav>
+  <div class="wrap pane" id="pane"></div>`;
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;chapter(c);scrollTo({top:0})});
+  ({story,formula:formulas,ex:examples,prac:practice})[tab](c,$('#pane'));
+}
+const yg=list=>list&&list.length?`<div class="yg">${list.map(([a,b])=>`<div><b>${tx(a)}</b>${tx(b)}</div>`).join('')}</div>`:'';
+
+function story(c,el){
+  let n=c.story.findIndex((_,i)=>!S.done[c.id+'-s'+i]);if(n<0)n=c.story.length-1;
+  const draw=()=>{el.innerHTML=c.story.slice(0,n+1).map((sc,i)=>`<div class="box scene"><div class="k num">${i+1}</div><div><h3>${tx(sc.h)}</h3>${tx(sc.body)}${yg(sc.yougo)}${sc.lab?`<div class="labwrap" data-lab="${sc.lab}"></div>`:''}</div></div>`).join('')+
+    `<div class="row" style="justify-content:center;margin-top:8px">${n<c.story.length-1?`<button class="nextbtn" id="nx">わかった！次へ（${n+1}/${c.story.length}）</button>`:`<button class="nextbtn" id="nx">${S.done[c.id+'-s'+n]?'ストーリー読了！公式まとめへ →':'読み終わった！'}</button>`}</div>`;
+    math(el);el.querySelectorAll('.labwrap').forEach(w=>window.LABS?.[w.dataset.lab]?.(w,math));
+    $('#nx').onclick=()=>{gain(c.id+'-s'+n,5,'ストーリー');if(n<c.story.length-1){n++;draw();el.querySelectorAll('.scene')[n]?.scrollIntoView({behavior:'smooth',block:'start'})}else{if(chStat(c).sd===c.story.length&&!S.done[c.id+'-starS']){S.done[c.id+'-starS']=1;save();boom(innerWidth/2,innerHeight*.7);toast('★ ストーリー制覇！')}tab='formula';chapter(c);scrollTo({top:0})}};
+  };draw();
+}
+function formulas(c,el){
+  let hide=false;
+  const draw=()=>{el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><p style="margin:0;color:var(--mute)">テスト前はこれだけ見返せばOKなまとめ。「暗記モード」で式を隠して、言えるか試そう。</p><button class="nextbtn alt" id="hd">${hide?'暗記モードをやめる':'暗記モード'}</button></div>`+
+    c.formulas.map((g,gi)=>`<h2 style="margin-top:${gi?24:0}px">${g.group}</h2><div class="fgrid">${g.items.map((f,i)=>`<div class="fcard"><div class="fn">${f.name}</div><div class="fm">$$${f.tex}$$${hide?`<button class="cover" data-k="${gi}-${i}">タップで表示</button>`:''}</div><div class="mean">${tx(f.mean)}</div>${yg(f.yougo)}</div>`).join('')}</div>`).join('');
+    math(el);$('#hd').onclick=()=>{hide=!hide;draw()};el.querySelectorAll('.cover').forEach(b=>b.onclick=()=>b.remove());};draw();
+}
+function examples(c,el,openId){
+  const list=()=>`<div class="exlist">${c.examples.map(e=>`<button class="exbtn ${S.done[c.id+'-e'+e.id]?'done':''}" data-e="${e.id}"><span class="ck">${S.done[c.id+'-e'+e.id]?'✓':''}</span><span><b>${e.title}</b><small>${e.src||''}</small></span></button>`).join('')}</div>`;
+  el.innerHTML=`<p style="color:var(--mute);margin-top:0">授業資料の例題とレポート問題を、1行ずつ理由つきで解いていくよ。「次の1行」を押す前に、次に何をするか自分で予想してみて。</p>`+list()+'<div id="exv"></div>';
+  el.querySelectorAll('.exbtn').forEach(b=>b.onclick=()=>open(b.dataset.e));
+  function open(id){const e=c.examples.find(x=>x.id===id);let k=0;const v=$('#exv');
+    const draw=()=>{v.innerHTML=`<div class="box" id="exbox"><h2>${e.title}</h2><p>${e.q}</p>${yg(e.yougo)}${e.steps.slice(0,k).map(s=>`<div class="step">${s.why?`<div class="why">${tx(s.why)}</div>`:''}${s.m?`$$${s.m}$$`:''}${s.t?`<p>${tx(s.t)}</p>`:''}</div>`).join('')}
+      ${k<e.steps.length?`<div class="row" style="margin-top:12px"><button class="nextbtn" id="st">次の1行 ▶ （${k}/${e.steps.length}）</button><button class="nextbtn alt" id="all">全部見る</button></div>`:
+      `<div class="final"><h3>テストではここまで書ければOK</h3>${e.final.map(f=>f.startsWith('$')||f.startsWith('<')?f:`$$${f}$$`).join('')}</div><div class="trap"><b>一番つまずきやすいポイント：</b>${tx(e.trap)}</div>`}</div>`;
+      math(v);const st=$('#st');if(st){st.onclick=()=>{k++;draw();const ss=v.querySelectorAll('.step');ss[ss.length-1]?.scrollIntoView({behavior:'smooth',block:'center'})};$('#all').onclick=()=>{k=e.steps.length;draw()}}else{if(gain(c.id+'-e'+e.id,15,'例題クリア')){const b=el.querySelector(`.exbtn[data-e="${id}"]`);b?.classList.add('done');b&&(b.querySelector('.ck').textContent='✓');const r=$('#exbox').getBoundingClientRect();boom(r.left+r.width/2,Math.min(innerHeight-80,r.bottom-60))}}};
+    draw();v.scrollIntoView({behavior:'smooth',block:'start'});}
+}
+function order(seed,n){let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))%2147483647;h=h||7;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=h*16807%2147483647;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function practice(c,el){
+  el.innerHTML=`<div class="qhead"><p style="margin:0;color:var(--mute)">資料の問題の数字を変えたテスト型の問題。1回目で正解すると +20 XP、連続正解でコンボボーナス！</p><span class="combo" id="cb">${S.combo>1?S.combo+' COMBO':''}</span></div>`+
+  c.practice.map((p,i)=>{const k=c.id+'-p'+i,st=S.ans[k];const ord=order(c.id+i,p.choices.length);return `<div class="box" id="q${i}"><div class="qhead"><h3 style="margin:0">Q${i+1}${p.tag?` <small style="color:var(--mute);font-weight:500;font-size:13px">${p.tag}</small>`:''}</h3>${st===1?'<span class="res ok">◎ 1回目で正解</span>':st===2?'<span class="res" style="color:var(--mute)">△ 2回目以降で正解</span>':''}</div><p>${p.q}</p>
+  <div class="choices">${ord.map(j=>{const ch=p.choices[j];return `<button class="ch" data-i="${i}" data-j="${j}">${ch.includes('$')||(!/[\\^_{]/.test(ch)&&/[ぁ-んァ-ヶ一-龯（]/.test(ch))?ch:'$\\displaystyle '+ch+'$'}</button>`}).join('')}</div><div class="fb"></div></div>`}).join('');
+  math(el);
+  el.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=+b.dataset.j,p=c.practice[i],k=c.id+'-p'+i,box=$('#q'+i),fb=box.querySelector('.fb');
+    if(j===p.ans){box.querySelectorAll('.ch').forEach(x=>{x.disabled=true});b.classList.add('ok');const first=!box.dataset.miss&&S.ans[k]==null;
+      if(first){S.ans[k]=1;S.combo++;const bonus=S.combo>=3?10:0;gain(null,20+bonus,S.combo>=3?S.combo+'コンボ！':'正解！');const r=b.getBoundingClientRect();boom(r.left+r.width/2,r.top+r.height/2)}else{if(S.ans[k]==null)S.ans[k]=2;save();toast('正解！')}
+      $('#cb').textContent=S.combo>1?S.combo+' COMBO':'';
+      fb.innerHTML=`<div class="res ok">正解！ 解説を確認しよう</div>${p.steps.map(s=>`<div class="step">${s.why?`<div class="why">${tx(s.why)}</div>`:''}${s.m?`$$${s.m}$$`:''}${s.t?`<p>${tx(s.t)}</p>`:''}</div>`).join('')}${p.trap?`<div class="trap"><b>つまずきポイント：</b>${tx(p.trap)}</div>`:''}`;math(fb);
+    }else{b.classList.add('ng');b.disabled=true;box.dataset.miss=1;if(S.ans[k]==null){S.combo=0;$('#cb').textContent=''}save();fb.innerHTML=`<div class="res ng">おしい！${p.hint?' ヒント：'+tx(p.hint):' もう一回考えてみよう'}</div>`;math(fb)}
+  });
+}
+function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();if(c){if(route.last!==h)tab='story';route.last=h;chapter(c)}else{route.last='';home()}scrollTo({top:0});}
+const start=()=>{window.CH.sort((a,b)=>a.no-b.no);hud();route();addEventListener('hashchange',route)};
+if(document.fonts?.ready)document.fonts.ready.then(()=>{});start();
+}
+</script>
