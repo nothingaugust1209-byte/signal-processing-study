@@ -127,6 +127,49 @@ svg text{font-family:"M PLUS Rounded 1c",sans-serif}
 .soon{border:2px dashed var(--line);border-radius:20px;padding:18px;color:var(--mute)}
 .foot{color:var(--mute);font-size:13px;padding-bottom:40px}
 .reset{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;color:var(--mute);font-size:13px}
+.wbanner{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:2px solid var(--pri);background:linear-gradient(120deg,var(--pri2),var(--card));border-radius:20px;padding:16px 20px;margin:8px 0 4px}
+.wbanner .ic{font-size:30px;flex:none;width:54px;height:54px;border-radius:16px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800}
+.wbanner b{font-size:19px;display:block}
+.wbanner small{color:var(--mute);font-size:14px;display:block;line-height:1.5}
+.wbanner .go{margin-left:auto;color:var(--pri);font-weight:800;white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;min-height:40px}
+.chip.on{border-color:var(--pri);background:var(--pri);color:#fff}
+.chip small{opacity:.75;font-weight:500;margin-left:4px}
+.tool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tbtn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:800;font-size:14px;min-height:44px}
+.tbtn.on{border-color:var(--pri);color:var(--pri);background:var(--pri2)}
+.wcard{position:relative;width:100%;min-height:300px;border:0;padding:0;background:none;perspective:1400px;display:block;text-align:left}
+.wcard .in{position:relative;width:100%;min-height:300px;transition:transform .45s;transform-style:preserve-3d;display:grid}
+.wcard.flip .in{transform:rotateY(180deg)}
+.wcard .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:22px clamp(18px,4vw,32px);display:flex;flex-direction:column;gap:10px;border:2px solid var(--line);background:var(--card);box-shadow:0 10px 30px -18px rgba(20,30,120,.35)}
+.wcard .back{transform:rotateY(180deg);border-color:var(--pri)}
+.wcard .lab2{font-size:13px;font-weight:800;color:var(--pri);display:flex;justify-content:space-between;gap:8px}
+.wcard .big{font-size:clamp(26px,6vw,38px);font-weight:800;line-height:1.3;margin:auto 0;text-align:center}
+.wcard .mid{font-size:clamp(17px,3.6vw,20px);line-height:1.75;margin:auto 0}
+.wcard .rd{text-align:center;color:var(--mute);font-size:14px}
+.wcard .hint{text-align:center;color:var(--mute);font-size:13px}
+.easy{background:var(--why);border-radius:12px;padding:8px 12px;font-size:15px}
+.easy::before{content:"かみくだくと → ";font-weight:800;color:#c78a00}
+.wnav{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;margin-top:14px}
+.wnav .nextbtn{min-height:54px}
+.wnav .ng{background:var(--badbg);color:var(--bad)}
+.wnav .ok{background:var(--goodbg);color:var(--good)}
+.wprog{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px;color:var(--mute);font-size:14px}
+.wtag{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:1px 8px;background:var(--pri2);color:var(--pri)}
+.wtag.k{background:var(--goodbg);color:var(--good)}
+.wlist{display:grid;gap:10px}
+.wrow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-align:left;width:100%}
+.wrow .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.wrow .h b{font-size:18px}
+.wrow .h small{color:var(--mute)}
+.wrow .mk{margin-left:auto;border:2px solid var(--line);background:var(--card);border-radius:10px;font-size:13px;font-weight:800;padding:2px 10px;color:var(--mute)}
+.wrow .mk.k{border-color:var(--good);color:var(--good);background:var(--goodbg)}
+.wrow .m{margin:6px 0}
+.wrow .m.hid{color:transparent;background:var(--bg2);border-radius:10px;user-select:none;min-height:1.7em}
+.wrow .m.hid *{visibility:hidden}
+.wsrch{flex:1 1 200px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;font:inherit;min-height:44px}
+@media(max-width:520px){.wnav{grid-template-columns:1fr 1fr}.wnav .nav{order:2}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){.hero{grid-template-columns:1fr}.count{text-align:left}.map{aspect-ratio:4/5;max-height:none}}
 </style>
@@ -149,6 +192,7 @@ svg text{font-family:"M PLUS Rounded 1c",sans-serif}
 <script src="ch12.js"></script>
 <script src="labs.js"></script>
 <script src="labs2.js"></script>
+<script src="words.js"></script>
 <script>
 {
 const KEY='sp-dojo-v1';
@@ -204,6 +248,7 @@ function home(){
   $('#app').innerHTML=`<div class="wrap">
   <section class="hero"><div><h1>信号処理 後期テスト道場</h1><p>後期のラプラス変換・z変換と、テストに入る前期のフーリエ級数〜FFTを、基礎から1ステージずつクリアしていこう。下のマップの箱をタップしてもステージに入れるよ。</p></div>
   <div class="count"><small>テスト（12/18）まで</small><span class="num">${d>0?d:0}</span><span style="font-weight:800;font-size:22px;color:var(--pri)"> 日</span></div></section>
+  <button class="wbanner" onclick="go('words')"><span class="ic">語</span><span><b>単語対策</b><small>用語の意味を答える問題用。フラッシュカード・4択・一覧で ${window.WORDS.length} 語（覚えた ${window.WORDS.filter(w=>S.wk&&S.wk[w[0]+':'+w[1]]).length} 語）</small></span><span class="go">→</span></button>
   <div class="map" role="img" aria-label="フーリエ変換・ラプラス変換・DTFT・z変換の関係"></div>
   ${[['後期','後期の範囲'],['前期','前期の範囲（テストに入る）']].map(([tm,lab])=>{const L=window.CH.filter(c=>(c.term||'後期')===tm);return L.length?`<h2 class="termh">${lab}</h2><section class="cards">${L.map(c=>{const t=chStat(c);return `<button class="ccard" onclick="go('${c.id}')"><span class="no">${c.label||'STAGE '+c.no}</span><span class="t">${esc(c.title)}</span><span class="s">${c.sub}</span>${starH(t.stars)}<div class="meter"><i style="width:${t.pct}%"></i></div><span class="s num">${t.pct}% クリア</span></button>`}).join('')}${tm==='後期'?'<div class="soon"><b>次のステージ</b><br>先生の新しい資料がアップされたら、ここに追加されるよ。</div>':''}</section>`:''}).join('')}
   <p class="foot">★1 ストーリーを最後まで読む ／ ★2 例題を全部解き終える ／ ★3 練習問題を8割正解（1回目で正解したものだけカウント）。進み具合はこの端末のブラウザに保存されるよ。 <button class="reset" onclick="if(this.dataset.c){localStorage.removeItem('${KEY}');location.reload()}else{this.dataset.c=1;this.textContent='もう一度押すとリセット'}">記録をリセット</button></p></div>`;
@@ -260,7 +305,85 @@ function practice(c,el){
     }else{b.classList.add('ng');b.disabled=true;box.dataset.miss=1;if(S.ans[k]==null){S.combo=0;$('#cb').textContent=''}save();fb.innerHTML=`<div class="res ng">おしい！${p.hint?' ヒント：'+tx(p.hint):' もう一回考えてみよう'}</div>`;math(fb)}
   });
 }
-function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();if(c){if(route.last!==h)tab='story';route.last=h;chapter(c)}else{route.last='';home()}scrollTo({top:0});}
+// ===== 単語対策 =====
+const WV={view:'card',rev:false,cats:[],shuf:false,yet:false,hide:false,q:''};
+Object.assign(WV,S.wv||{});
+const wsave=()=>{S.wv={view:WV.view,rev:WV.rev,cats:WV.cats,shuf:WV.shuf,yet:WV.yet,hide:WV.hide};save()};
+if(!S.wk)S.wk={};
+const wid=w=>w[0]+':'+w[1];
+const wcat=id=>window.WCAT.find(c=>c.id===id);
+const wtx=s=>esc(s);
+function wpool(){let L=window.WORDS.filter(w=>!WV.cats.length||WV.cats.includes(w[0]));if(WV.yet)L=L.filter(w=>!S.wk[wid(w)]);return L}
+let wdeck=[],wi=0,wflip=false,wq=null;
+function wdeal(){const L=wpool();wdeck=L.map((_,i)=>i);if(WV.shuf){for(let i=wdeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wdeck[i],wdeck[j]]=[wdeck[j],wdeck[i]]}}wdeck=wdeck.map(i=>L[i]);wi=0;wflip=false;wq=null}
+function words(){
+  const all=window.WORDS,known=all.filter(w=>S.wk[wid(w)]).length;
+  const cnt=id=>all.filter(w=>w[0]===id).length;
+  $('#app').innerHTML=`<div class="wrap chead"><button class="back" onclick="go('home')">← マップに戻る</button><div class="row" style="justify-content:space-between"><div><span class="no" style="color:var(--pri);font-weight:800;font-size:13px">VOCAB</span><h1 style="font-size:clamp(26px,5vw,38px)">単語対策</h1></div><span class="wtag k" style="font-size:14px;padding:4px 12px">覚えた ${known} / ${all.length}</span></div><p>「〜とは何か説明せよ」系の用語問題対策。授業資料に出てきた言葉を分野ごとにまとめたよ。上の段が<b>テストで書く答え</b>、黄色い段が<b>かみくだいた意味</b>。</p></div>
+  <nav class="tabs"><div class="wrap">${[['card','フラッシュカード'],['quiz','4択クイズ'],['list','単語一覧']].map(([k,l])=>`<button data-v="${k}" class="${WV.view===k?'on':''}">${l}</button>`).join('')}</div></nav>
+  <div class="wrap pane"><div class="chips" id="wchips"><button class="chip ${WV.cats.length?'':'on'}" data-c="">すべて<small>${all.length}</small></button>${window.WCAT.map(c=>`<button class="chip ${WV.cats.includes(c.id)?'on':''}" data-c="${c.id}">${c.t}<small>${cnt(c.id)}</small></button>`).join('')}</div>
+  <div class="tool">${WV.view!=='list'?`<button class="tbtn on" id="wrev">${WV.rev?'意味 → 単語':'単語 → 意味'}　⇄ 反転</button><button class="tbtn ${WV.shuf?'on':''}" id="wshuf">🔀 シャッフル${WV.shuf?'中（押すと混ぜ直す）':''}</button>${WV.shuf?'<button class="tbtn" id="wunshuf">順番どおりに戻す</button>':''}<button class="tbtn ${WV.yet?'on':''}" id="wyet">まだの単語だけ</button>`:`<input class="wsrch" id="wsrch" type="search" placeholder="単語や意味で検索" value="${esc(WV.q)}"><button class="tbtn ${WV.hide?'on':''}" id="whide">${WV.hide?'意味を隠し中（タップで表示）':'意味を隠す'}</button>`}</div>
+  <div id="wbody"></div></div>`;
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{WV.view=b.dataset.v;wsave();wdeal();words()});
+  document.querySelectorAll('#wchips .chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(!c)WV.cats=[];else{WV.cats=WV.cats.includes(c)?WV.cats.filter(x=>x!==c):[...WV.cats,c];if(WV.cats.length===window.WCAT.length)WV.cats=[]}wsave();wdeal();words()});
+  const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+  on('wrev',()=>{WV.rev=!WV.rev;wsave();wflip=false;wq=null;words()});
+  on('wshuf',()=>{WV.shuf=true;wsave();wdeal();words();toast('シャッフルしたよ')});
+  on('wunshuf',()=>{WV.shuf=false;wsave();wdeal();words()});
+  on('wyet',()=>{WV.yet=!WV.yet;wsave();wdeal();words()});
+  on('whide',()=>{WV.hide=!WV.hide;wsave();words()});
+  const sr=$('#wsrch');if(sr)sr.oninput=()=>{WV.q=sr.value;wlist($('#wbody'))};
+  const el=$('#wbody');
+  if(!wdeck.length&&wpool().length)wdeal();
+  ({card:wcardv,quiz:wquiz,list:wlist})[WV.view](el);
+}
+addEventListener('keydown',e=>{if(location.hash!=='#words'||WV.view!=='card'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key===' '){e.preventDefault();$('#wc')?.click()}else if(e.key==='ArrowRight')$('#wnext')?.click();else if(e.key==='ArrowLeft')$('#wprev')?.click()});
+function wmark(w,k){const id=wid(w);if(k){S.wk[id]=1;if(!gain('w-'+id,3,'覚えた！'))save()}else{delete S.wk[id];save()}}
+function wempty(el){el.innerHTML=`<div class="box" style="text-align:center"><h3>${WV.yet?'この分野の単語はぜんぶ「覚えた」になってるよ！':'単語がないよ'}</h3>${WV.yet?'<p>「まだの単語だけ」を外すと全部を復習できる。</p>':''}</div>`}
+function wcardv(el){
+  if(!wdeck.length)return wempty(el);
+  if(wi>=wdeck.length){const yet=wdeck.filter(w=>!S.wk[wid(w)]).length;el.innerHTML=`<div class="box" style="text-align:center"><h2>1周おつかれ！</h2><p>${wdeck.length}語のうち、まだの単語は <b class="num" style="font-size:22px;color:var(--bad)">${yet}</b> 語。</p><div class="row" style="justify-content:center"><button class="nextbtn" id="wagain">もう1周</button>${yet&&!WV.yet?'<button class="nextbtn alt" id="wyet2">まだの単語だけもう1周</button>':''}</div></div>`;$('#wagain').onclick=()=>{wdeal();words()};const y2=$('#wyet2');if(y2)y2.onclick=()=>{WV.yet=true;wsave();wdeal();words()};boom(innerWidth/2,innerHeight*.6);return}
+  const w=wdeck[wi],c=wcat(w[0]),k=S.wk[wid(w)];
+  const term=`<div class="big">${wtx(w[1])}</div>${w[2]?`<div class="rd">${wtx(w[2])}</div>`:''}`;
+  const mean=`<div class="mid">${wtx(w[3])}</div><div class="easy">${wtx(w[4])}</div>`;
+  const front=WV.rev?mean.replace(/<div class="easy">[\s\S]*$/,''):term;
+  const back=WV.rev?term+`<div class="easy">${wtx(w[4])}</div>`:mean;
+  el.innerHTML=`<div class="wprog"><span class="num">${wi+1} / ${wdeck.length}</span><span>${k?'<span class="wtag k">覚えた</span> ':''}<span class="wtag">${c.t}</span></span></div>
+  <button class="wcard ${wflip?'flip':''}" id="wc" aria-label="カードをめくる"><div class="in"><div class="face"><div class="lab2"><span>${WV.rev?'この意味の単語は？':'この単語の意味は？'}</span></div>${front}<div class="hint">タップでめくる</div></div><div class="face back"><div class="lab2"><span>${WV.rev?'答え（単語）':'答え（テストで書く意味）'}</span></div>${back}</div></div></button>
+  <div class="wnav"><button class="nextbtn alt nav" id="wprev" ${wi?'':'disabled'}>←</button><button class="nextbtn ng" id="wng">✗ まだ</button><button class="nextbtn ok" id="wok">✓ 覚えた</button><button class="nextbtn alt nav" id="wnext">→</button></div>
+  <p class="foot" style="margin-top:12px">めくって答えを確認してから「覚えた／まだ」を押すと次へ進むよ。キーボードなら スペース＝めくる、← →＝移動。</p>`;
+  math(el);
+  const card=$('#wc');card.onclick=()=>{wflip=!wflip;card.classList.toggle('flip',wflip)};
+  const nx=()=>{wi++;wflip=false;wcardv(el)};
+  $('#wnext').onclick=nx;$('#wprev').onclick=()=>{if(wi){wi--;wflip=false;wcardv(el)}};
+  $('#wok').onclick=()=>{wmark(w,1);nx()};$('#wng').onclick=()=>{wmark(w,0);nx()};
+}
+function wquiz(el){
+  const L=wdeck;if(L.length<1)return wempty(el);
+  if(wi>=L.length){el.innerHTML=`<div class="box" style="text-align:center"><h2>全${L.length}問おわり！</h2><div class="row" style="justify-content:center"><button class="nextbtn" id="wagain">もう一回</button></div></div>`;$('#wagain').onclick=()=>{wdeal();words()};return}
+  const w=L[wi];
+  if(!wq||wq.w!==w){let pool=window.WORDS.filter(x=>x!==w&&x[0]===w[0]);if(pool.length<3)pool=window.WORDS.filter(x=>x!==w);pool=pool.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}const ch=[w,...pool.slice(0,3)];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ch[i],ch[j]]=[ch[j],ch[i]]}wq={w,ch,done:false,miss:false}}
+  const q=WV.rev?`<div class="mid">${wtx(w[3])}</div>`:`<div class="big" style="text-align:left;margin:0">${wtx(w[1])}</div>`;
+  el.innerHTML=`<div class="wprog"><span class="num">Q${wi+1} / ${L.length}</span><span><span class="combo">${S.combo>1?S.combo+' COMBO':''}</span> <span class="wtag">${wcat(w[0]).t}</span></span></div>
+  <div class="box"><div class="lab2" style="color:var(--pri);font-weight:800;font-size:13px">${WV.rev?'この意味の単語はどれ？':'この単語の意味はどれ？'}</div>${q}
+  <div class="choices" style="grid-template-columns:1fr">${wq.ch.map((x,i)=>`<button class="ch" data-i="${i}">${WV.rev?`<b>${wtx(x[1])}</b>`:wtx(x[3])}</button>`).join('')}</div><div id="wfb"></div></div>`;
+  math(el);
+  el.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(wq.done)return;const x=wq.ch[+b.dataset.i];
+    if(x===w){wq.done=true;b.classList.add('ok');el.querySelectorAll('.ch').forEach(e=>e.disabled=true);
+      if(!wq.miss){S.combo++;gain(null,S.combo>=3?6:4,S.combo>=3?S.combo+'コンボ！':'正解！');const r=b.getBoundingClientRect();boom(r.left+r.width/2,r.top+r.height/2)}else toast('正解！');
+      $('#wfb').innerHTML=`${WV.rev?`<div class="mid" style="margin:8px 0">${wtx(w[3])}</div>`:''}<div class="easy">${wtx(w[4])}</div><div class="row" style="margin-top:12px"><button class="nextbtn" id="wqn">次の問題 →</button></div>`;math($('#wfb'));$('#wqn').onclick=()=>{wi++;wquiz(el)}}
+    else{wq.miss=true;S.combo=0;save();b.classList.add('ng');b.disabled=true;if(!WV.rev){$('#wfb').innerHTML=`<div class="res ng">ざんねん！ それは「${esc(x[1])}」の意味。</div>`}else{$('#wfb').innerHTML=`<div class="res ng">ざんねん！「${esc(x[1])}」は：${wtx(x[3])}</div>`;math($('#wfb'))}}
+  });
+}
+function wlist(el){
+  const q=WV.q.trim().toLowerCase();
+  const L=window.WORDS.filter(w=>(!WV.cats.length||WV.cats.includes(w[0]))&&(!q||(w[1]+w[2]+w[3]+w[4]).toLowerCase().includes(q)));
+  el.innerHTML=window.WCAT.filter(c=>L.some(w=>w[0]===c.id)).map(c=>`<h2 class="termh">${c.t} <small style="color:var(--mute);font-size:13px;font-weight:500">${c.s}</small></h2><div class="wlist">${L.filter(w=>w[0]===c.id).map(w=>{const i=window.WORDS.indexOf(w),k=S.wk[wid(w)];return `<div class="wrow"><div class="h"><b>${wtx(w[1])}</b><small>${wtx(w[2])}</small><button class="mk ${k?'k':''}" data-i="${i}">${k?'✓ 覚えた':'まだ'}</button></div><div class="m ${WV.hide?'hid':''}" data-i="${i}">${wtx(w[3])}</div><div class="easy" ${WV.hide?'hidden':''}>${wtx(w[4])}</div></div>`}).join('')}</div>`).join('')||'<p>見つからなかったよ。</p>';
+  math(el);
+  el.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{const w=window.WORDS[+b.dataset.i];const k=!S.wk[wid(w)];wmark(w,k);b.classList.toggle('k',k);b.textContent=k?'✓ 覚えた':'まだ'});
+  el.querySelectorAll('.m.hid').forEach(m=>m.onclick=()=>{m.classList.remove('hid');m.nextElementSibling.hidden=false});
+}
+function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(c){if(route.last!==h)tab='story';route.last=h;chapter(c)}else{route.last='';home()}scrollTo({top:0});}
 const start=()=>{window.CH.sort((a,b)=>a.no-b.no);hud();route();addEventListener('hashchange',route)};
 if(document.fonts?.ready)document.fonts.ready.then(()=>{});start();
 }
