@@ -168,6 +168,12 @@ svg text{font-family:"M PLUS Rounded 1c",sans-serif}
 .wrow .m{margin:6px 0}
 .wrow .m.hid{color:transparent;background:var(--bg2);border-radius:10px;user-select:none;min-height:1.7em}
 .wrow .m.hid *{visibility:hidden}
+.fsec{margin:26px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:2px solid var(--line)}
+.fsec .no{color:var(--pri);font-weight:800;font-size:13px}
+.fsec h2{margin:0;font-size:clamp(20px,4vw,26px)}
+.fsec .to{margin-left:auto;border:0;background:none;color:var(--pri);font-weight:800;font-size:14px;padding:4px 0}
+.fgh{font-size:16px;margin:14px 0 8px;color:var(--mute)}
+.fcard .fm{overflow-x:auto;overflow-y:hidden}
 .wsrch{flex:1 1 200px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;font:inherit;min-height:44px}
 @media(max-width:520px){.wnav{grid-template-columns:1fr 1fr}.wnav .nav{order:2}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -249,6 +255,7 @@ function home(){
   <section class="hero"><div><h1>信号処理 後期テスト道場</h1><p>後期のラプラス変換・z変換と、テストに入る前期のフーリエ級数〜FFTを、基礎から1ステージずつクリアしていこう。下のマップの箱をタップしてもステージに入れるよ。</p></div>
   <div class="count"><small>テスト（12/18）まで</small><span class="num">${d>0?d:0}</span><span style="font-weight:800;font-size:22px;color:var(--pri)"> 日</span></div></section>
   <button class="wbanner" onclick="go('words')"><span class="ic">語</span><span><b>単語対策</b><small>用語の意味を答える問題用。フラッシュカード・4択・一覧で ${window.WORDS.length} 語（覚えた ${window.WORDS.filter(w=>S.wk&&S.wk[w[0]+':'+w[1]]).length} 語）</small></span><span class="go">→</span></button>
+  <button class="wbanner" onclick="go('formulas')"><span class="ic">∑</span><span><b>公式一覧</b><small>全ステージの公式 ${window.CH.reduce((n,c)=>n+c.formulas.reduce((m,g)=>m+g.items.length,0),0)} 個を1ページで。章で絞り込み・検索・暗記モードつき</small></span><span class="go">→</span></button>
   <div class="map" role="img" aria-label="フーリエ変換・ラプラス変換・DTFT・z変換の関係"></div>
   ${[['後期','後期の範囲'],['前期','前期の範囲（テストに入る）']].map(([tm,lab])=>{const L=window.CH.filter(c=>(c.term||'後期')===tm);return L.length?`<h2 class="termh">${lab}</h2><section class="cards">${L.map(c=>{const t=chStat(c);return `<button class="ccard" onclick="go('${c.id}')"><span class="no">${c.label||'STAGE '+c.no}</span><span class="t">${esc(c.title)}</span><span class="s">${c.sub}</span>${starH(t.stars)}<div class="meter"><i style="width:${t.pct}%"></i></div><span class="s num">${t.pct}% クリア</span></button>`}).join('')}${tm==='後期'?'<div class="soon"><b>次のステージ</b><br>先生の新しい資料がアップされたら、ここに追加されるよ。</div>':''}</section>`:''}).join('')}
   <p class="foot">★1 ストーリーを最後まで読む ／ ★2 例題を全部解き終える ／ ★3 練習問題を8割正解（1回目で正解したものだけカウント）。進み具合はこの端末のブラウザに保存されるよ。 <button class="reset" onclick="if(this.dataset.c){localStorage.removeItem('${KEY}');location.reload()}else{this.dataset.c=1;this.textContent='もう一度押すとリセット'}">記録をリセット</button></p></div>`;
@@ -383,7 +390,27 @@ function wlist(el){
   el.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{const w=window.WORDS[+b.dataset.i];const k=!S.wk[wid(w)];wmark(w,k);b.classList.toggle('k',k);b.textContent=k?'✓ 覚えた':'まだ'});
   el.querySelectorAll('.m.hid').forEach(m=>m.onclick=()=>{m.classList.remove('hid');m.nextElementSibling.hidden=false});
 }
-function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(c){if(route.last!==h)tab='story';route.last=h;chapter(c)}else{route.last='';home()}scrollTo({top:0});}
+const FV={ch:'',q:'',hide:false};
+function fall(){
+  const L=window.CH,cnt=c=>c.formulas.reduce((m,g)=>m+g.items.length,0),tot=L.reduce((n,c)=>n+cnt(c),0);
+  const short=c=>c.term==='前期'?'前期'+c.no+'回':'STAGE '+c.no;
+  $('#app').innerHTML=`<div class="wrap chead"><button class="back" onclick="go('home')">← マップに戻る</button><div class="row" style="justify-content:space-between"><div><span class="no" style="color:var(--pri);font-weight:800;font-size:13px">FORMULAS</span><h1 style="font-size:clamp(26px,5vw,38px)">公式一覧</h1></div><span class="wtag k num" style="font-size:14px;padding:4px 12px">全 ${tot} 個</span></div><p>全ステージの「公式まとめ」を1ページに集めたよ。各公式の下の灰色の文が<b>その式が言ってること</b>。テスト直前はここを上から眺めるだけでもOK。「暗記モード」で式を隠して、言えるか試そう。</p></div>
+  <div class="wrap pane"><div class="chips" id="fchips"><button class="chip ${FV.ch?'':'on'}" data-c="">すべて<small>${tot}</small></button>${L.map(c=>`<button class="chip ${FV.ch===c.id?'on':''}" data-c="${c.id}">${short(c)}<small>${cnt(c)}</small></button>`).join('')}</div>
+  <div class="tool"><input class="wsrch" id="fsrch" type="search" placeholder="名前や意味で検索（例：ROC、畳み込み、cos）" value="${esc(FV.q)}"><button class="tbtn ${FV.hide?'on':''}" id="fhide">${FV.hide?'暗記モード中（式をタップで表示）':'暗記モード'}</button></div>
+  <div id="fbody"></div></div>`;
+  const body=()=>{const q=FV.q.trim().toLowerCase();let n=0;
+    const hit=(c,g,f)=>!q||[f.name,f.mean,f.tex,g.group,c.title].some(x=>x&&String(x).toLowerCase().includes(q));
+    const html=L.filter(c=>!FV.ch||c.id===FV.ch).map(c=>{const gs=c.formulas.map(g=>[g,g.items.filter(f=>hit(c,g,f))]).filter(x=>x[1].length);if(!gs.length)return '';
+      return `<div class="fsec"><span class="no">${c.label||'STAGE '+c.no}</span><h2>${esc(c.title)}</h2><button class="to" onclick="go('${c.id}')">この章へ →</button></div>`+
+      gs.map(([g,it])=>`<h3 class="fgh">${g.group}</h3><div class="fgrid">${it.map(f=>{n++;return `<div class="fcard"><div class="fn">${f.name}</div><div class="fm">$$${f.tex}$$${FV.hide?'<button class="cover">タップで表示</button>':''}</div><div class="mean">${tx(f.mean)}</div>${yg(f.yougo)}</div>`}).join('')}</div>`).join('')}).join('');
+    const el=$('#fbody');el.innerHTML=n?html:`<div class="box" style="text-align:center"><h3>「${esc(FV.q)}」に当てはまる公式はなかったよ</h3><p>言葉を短くするか、章の絞り込みを「すべて」にしてみて。</p></div>`;
+    math(el);el.querySelectorAll('.cover').forEach(b=>b.onclick=()=>b.remove())};
+  body();
+  document.querySelectorAll('#fchips .chip').forEach(b=>b.onclick=()=>{FV.ch=b.dataset.c;fall()});
+  $('#fhide').onclick=()=>{FV.hide=!FV.hide;fall()};
+  const si=$('#fsrch');si.oninput=()=>{FV.q=si.value;body()};
+}
+function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(h==='formulas'){route.last=h;fall()}else if(c){if(route.last!==h)tab='story';route.last=h;chapter(c)}else{route.last='';home()}scrollTo({top:0});}
 const start=()=>{window.CH.sort((a,b)=>a.no-b.no);hud();route();addEventListener('hashchange',route)};
 if(document.fonts?.ready)document.fonts.ready.then(()=>{});start();
 }

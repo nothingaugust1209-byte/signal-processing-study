@@ -24,23 +24,23 @@ formulas:[
 {name:'DTFT',tex:S`X(e^{j\omega})=\sum_{n=-\infty}^{\infty}x[n]e^{-j\omega n}`,mean:'ω は連続、周期 2π。理論用'},
 {name:'DFT',tex:S`X[k]=\sum_{n=0}^{N-1}x[n]e^{-j\frac{2\pi}{N}kn}=\sum_{n=0}^{N-1}x[n]W^{kn}`,mean:'k = 0, 1, …, N−1。k：周波数、n：時間'},
 {name:'回転因子',tex:S`W=W_N=e^{-j\frac{2\pi}{N}}`,mean:'N = 4 なら W = −j、N = 8 なら W² = −j、W⁴ = −1'},
-{name:'逆DFT',tex:S`x[n]=\frac1N\sum_{k=0}^{N-1}X[k]W^{-kn}=\frac1N\sum_{k=0}^{N-1}X[k]e^{j\frac{2\pi}{N}kn}`},
+{name:'逆DFT',tex:S`x[n]=\frac1N\sum_{k=0}^{N-1}X[k]W^{-kn}=\frac1N\sum_{k=0}^{N-1}X[k]e^{j\frac{2\pi}{N}kn}`,mean:'X[k] から x[n] に戻す式。指数の符号が ＋ になって、前に 1/N が付く'},
 {name:'正規化角周波数',tex:S`\omega=\Omega T=2\pi\frac{f}{f_s}\ [\text{rad/sample}]`,mean:'ω = π ↔ f_s/2（ナイキスト）'},
 {name:'DFTの周波数点',tex:S`\omega_k=\frac{2\pi k}{N}`,mean:'DTFT をこの点でサンプリングしたものが DFT'}]},
 {group:'性質',items:[
-{name:'線形性',tex:S`ax_1[n]+bx_2[n]\leftrightarrow aX_1[k]+bX_2[k]`},
+{name:'線形性',tex:S`ax_1[n]+bx_2[n]\leftrightarrow aX_1[k]+bX_2[k]`,mean:'足し算と定数倍は、変換してもそのまま'},
 {name:'周期性（DFT）',tex:S`X[k+rN]=X[k]`,mean:'W^{rNn} = e^{−j2πrn} = 1'},
-{name:'周期性（DTFT）',tex:S`X(e^{j(\omega+2\pi)})=X(e^{j\omega})`},
+{name:'周期性（DTFT）',tex:S`X(e^{j(\omega+2\pi)})=X(e^{j\omega})`,mean:'ω を 2π ずらしても同じ値。だから −π〜π の範囲だけ見ればいい'},
 {name:'対称性（x が実数）',tex:S`X[N-k]=X^*[k]`,mean:'Re は同じ、Im は符号反転。|X[k]| は左右対称'},
-{name:'W の和（直交性）',tex:S`\sum_{n=0}^{N-1}W^{(k-l)n}=\begin{cases}N&(l=k)\\0&(l\ne k)\end{cases}`},
-{name:'パーセバル（DTFT）',tex:S`\sum_n|x[n]|^2=\frac{1}{2\pi}\int_{-\pi}^{\pi}|X(e^{j\omega})|^2d\omega`},
-{name:'パーセバル（DFT）',tex:S`\sum_{n=0}^{N-1}|x[n]|^2=\frac1N\sum_{k=0}^{N-1}|X[k]|^2`},
+{name:'W の和（直交性）',tex:S`\sum_{n=0}^{N-1}W^{(k-l)n}=\begin{cases}N&(l=k)\\0&(l\ne k)\end{cases}`,mean:'回転因子を1周ぶん足すと、k = l のときだけ N、それ以外は矢印が打ち消し合って 0。逆DFT が成り立つ理由'},
+{name:'パーセバル（DTFT）',tex:S`\sum_n|x[n]|^2=\frac{1}{2\pi}\int_{-\pi}^{\pi}|X(e^{j\omega})|^2d\omega`,mean:'時間側で計算したエネルギー（2乗の和）＝ 周波数側で計算したエネルギー'},
+{name:'パーセバル（DFT）',tex:S`\sum_{n=0}^{N-1}|x[n]|^2=\frac1N\sum_{k=0}^{N-1}|X[k]|^2`,mean:'同じことの DFT 版。周波数側は 1/N 倍する'},
 {name:'z変換との関係',tex:S`X(e^{j\omega})=X(z)\big|_{z=e^{j\omega}}`,mean:'DFT は単位円上の N 点だけを拾ったもの'}]},
 {group:'例題で出た結果',items:[
 {name:'インパルス',tex:S`\delta[n]\to X[k]=1,\qquad\delta[n-n_0]\to W^{kn_0}=e^{-j\frac{2\pi}{N}kn_0}`,mean:'遅延は位相の回転（振幅は 1 のまま）'},
-{name:'cos（整数周期）',tex:S`x[n]=\cos\frac{2\pi mn}{N}\ \to\ X[m]=X[N-m]=\frac N2,\ \text{他は }0`},
-{name:'矩形（N = 8、前半4個が1）',tex:S`X[k]=e^{-j\frac{3\pi k}{8}}\frac{\sin(\pi k/2)}{\sin(\pi k/8)},\quad X[0]=4`},
-{name:'直接計算の計算量',tex:S`\text{乗算 }N^2\text{ 回},\quad\text{加算 }N(N-1)\text{ 回}`}]}
+{name:'cos（整数周期）',tex:S`x[n]=\cos\frac{2\pi mn}{N}\ \to\ X[m]=X[N-m]=\frac N2,\ \text{他は }0`,mean:'N 点の中にちょうど m 周期入る cos は、k = m と k = N − m の2本だけが N/2 になる'},
+{name:'矩形（N = 8、前半4個が1）',tex:S`X[k]=e^{-j\frac{3\pi k}{8}}\frac{\sin(\pi k/2)}{\sin(\pi k/8)},\quad X[0]=4`,mean:'前半4点が 1 の信号。X[0] は x[n] を全部足したものなので 4'},
+{name:'直接計算の計算量',tex:S`\text{乗算 }N^2\text{ 回},\quad\text{加算 }N(N-1)\text{ 回}`,mean:'N 個の k それぞれで N 回掛け算 → N² 回。N が大きいと重すぎるので FFT の出番'}]}
 ],
 examples:[
 {id:'1',title:'例題11-1：回転因子 W の値を計算する',src:'資料11 p.11・p.36',q:S`$N=8$ のとき、$W=e^{-j\frac{2\pi}{8}}$ について $W^0,W^1,W^2,W^4,W^6,W^8$ の値を求めよ。`,
