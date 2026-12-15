@@ -6,185 +6,287 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="katex.min.css">
 <style>
-/* VOICE everyday study, with a game layer (XP, levels, stars, combos)
-   IDEA a stage-select map: the 4 transforms are linked worlds, chapters are stages to clear
-   PICTURE the transform map (Fourier, Laplace, DTFT, z) drawn large with progress stars; s/z-plane lab inside chapters
-   COLOUR white / deep night, ink, cobalt lead, sunny XP yellow, coral for poles & misses, mint for hits
-   TYPE M PLUS Rounded 1c (Japanese, display+text) + Space Grotesk for numbers
-   LAYOUT laptop: title+countdown row, big map, chapter cards in 3 cols; phone: stacked, map first */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f1e);--bg2:light-dark(#f2f4ff,#161a33);--card:light-dark(#ffffff,#141831);--ink:light-dark(#12142b,#eef0ff);--mute:light-dark(#5a5f80,#a3a8cc);--line:light-dark(#dde1f5,#2a2f55);--pri:light-dark(#2b3cff,#7f8bff);--pri2:light-dark(#e8ebff,#222a66);--xp:#ffc22e;--bad:light-dark(#e8364f,#ff6b81);--good:light-dark(#0d9e6e,#3ddc97);--goodbg:light-dark(#e3f8ef,#123528);--badbg:light-dark(#ffe9ec,#3a1620);--why:light-dark(#fff7dd,#2e2810)}
+/* 画像リファレンス準拠: 明るいグレー地 + 白カード + コバルトブルー1色、細い罫線、Noto Sans JP */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f6f8,#0f1217);--card:light-dark(#ffffff,#171b22);--ink:light-dark(#111827,#e8ebf1);--ink2:light-dark(#374151,#c9ceda);--mute:light-dark(#6b7280,#98a1b2);--line:light-dark(#e3e6eb,#2a303b);--line2:light-dark(#d5d9e0,#363d4a);
+--pri:light-dark(#2563eb,#6d9bff);--prih:light-dark(#1d4ed8,#8fb2ff);--pri2:light-dark(#eaf1fe,#1a2742);--bg2:light-dark(#eef3fd,#1b2333);--soft:light-dark(#f3f4f6,#222833);
+--xp:#f5a524;--bad:light-dark(#dc2626,#ff7676);--good:light-dark(#059669,#3fd49b);--goodbg:light-dark(#e8f7f0,#11301f);--badbg:light-dark(#fdeeee,#3a1818);--why:light-dark(#fff8e6,#2d2612);--whyk:light-dark(#b7791f,#f2c45c);
+--sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03);--r:12px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "M PLUS Rounded 1c",system-ui,-apple-system,"Hiragino Sans",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 "Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.num{font-family:"Space Grotesk","M PLUS Rounded 1c",sans-serif;font-variant-numeric:tabular-nums}
-.wrap{max-width:1100px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:12px;height:56px}
-.logo{font-weight:800;font-size:17px;white-space:nowrap;background:none;border:0;padding:0}
-.logo b{color:var(--pri)}
-.lv{margin-left:auto;display:flex;align-items:center;gap:10px}
-.lvbadge{background:var(--pri);color:#fff;border-radius:10px;padding:2px 10px;font-weight:700;font-size:14px;white-space:nowrap}
-.xpbar{width:clamp(80px,22vw,200px);height:10px;border-radius:6px;background:var(--pri2);overflow:hidden}
-.xpbar i{display:block;height:100%;background:var(--xp);border-radius:6px;transition:width .5s}
-.xptxt{font-size:13px;color:var(--mute);white-space:nowrap}
-@media(max-width:520px){.xptxt{display:none}}
-h1{font-size:clamp(30px,6vw,46px);line-height:1.15;letter-spacing:-.01em;margin:0;font-weight:800}
-h2{font-size:24px;line-height:1.3;margin:0 0 12px;font-weight:800}
-h3{font-size:19px;margin:0 0 8px;font-weight:800}
-.hero{padding-block:28px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
-.hero p{margin:8px 0 0;color:var(--mute)}
-.count{text-align:right}
-.count .num{font-size:clamp(44px,9vw,72px);font-weight:700;line-height:1;color:var(--pri)}
-.count small{display:block;color:var(--mute);font-size:14px;margin-bottom:4px}
-.map{margin:16px 0 8px;background:var(--bg2);border-radius:24px;position:relative;aspect-ratio:16/8;min-height:300px;max-height:460px;width:100%}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.num{font-family:Inter,"Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--card);z-index:30}
+h1{font-size:clamp(22px,3.4vw,28px);line-height:1.35;margin:0;font-weight:700;letter-spacing:.01em}
+h2{font-size:19px;line-height:1.4;margin:0 0 12px;font-weight:700}
+h3{font-size:16px;margin:0 0 8px;font-weight:700}
+
+/* ===== header ===== */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:24px;height:76px}
+.brand{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left}
+.brand svg{width:30px;height:30px;flex:none;color:var(--ink)}
+.brand b{display:block;font-size:19px;line-height:1.2;font-weight:700;letter-spacing:.02em}
+.brand small{display:block;font-size:10px;letter-spacing:.12em;color:var(--mute);font-family:Inter,sans-serif;font-weight:500;line-height:1.3}
+.gnav{display:flex;gap:6px;margin:0 auto;scrollbar-width:none}
+.gnav::-webkit-scrollbar{display:none}
+.gnav button{border:0;background:none;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.gnav button:hover{background:var(--soft)}
+.gnav button.on{background:var(--pri2);color:var(--pri)}
+.lvcard{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--card);box-shadow:var(--sh)}
+.lvn{font-size:19px;font-weight:700;color:var(--pri);line-height:1;white-space:nowrap}
+.lvx{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.lvx small{font-size:10.5px;color:var(--mute);line-height:1;white-space:nowrap}
+.xpbar{display:block;width:clamp(70px,10vw,110px);height:6px;border-radius:4px;background:var(--soft);overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:var(--pri);border-radius:4px;transition:width .5s}
+.badge{font-size:11px;font-weight:500;background:var(--soft);border-radius:6px;padding:3px 8px;white-space:nowrap;color:var(--ink2)}
+@media(max-width:900px){.hbar{flex-wrap:wrap;height:auto;padding-block:10px 0;gap:10px 16px}.brand{margin-right:auto}.gnav{order:3;width:100%;margin:0 -6px;overflow-x:auto;padding-bottom:8px}}
+@media(max-width:560px){.badge{display:none}.brand small{display:none}.lvcard{padding:6px 10px;gap:10px}}
+
+/* ===== layout ===== */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;padding-block:24px 64px;align-items:start}
+.mainc{display:flex;flex-direction:column;gap:16px}
+.side{display:flex;flex-direction:column;gap:16px;position:sticky;top:96px}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr);padding-block:16px 48px}.side{position:static}}
+@media(max-width:560px){.wrap{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}}
+.panel,.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px clamp(16px,3vw,24px);box-shadow:var(--sh)}
+.box{margin-bottom:16px}
+.panel p,.box p{margin:0 0 10px}
+.side .panel{padding:18px 20px}
+.side h4{margin:0 0 12px;font-size:14.5px;font-weight:700}
+.ring{display:flex;align-items:center;gap:14px}
+.ring svg{width:52px;height:52px;flex:none}
+.ring b{font-size:18px;font-weight:700;display:block;line-height:1.3}
+.ring small{color:var(--mute);font-size:12px}
+.fbox{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;font-size:13px;overflow-x:auto}
+.fbox .fn{font-size:12px;color:var(--mute);font-weight:500}
+.fbox .katex-display{margin:.3em 0}
+.side .adv{font-size:12.5px;color:var(--ink2);line-height:1.8;margin:0}
+.side .nextup{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px;margin-top:4px}
+.side .nextup:hover{border-color:var(--pri)}
+.side .nextup small{display:block;color:var(--mute);font-size:11.5px}
+.side .nextup b{font-size:13.5px}
+
+/* ===== page head ===== */
+.crumbs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-bottom:10px}
+.crumbs button{border:0;background:none;padding:0;color:var(--mute)}
+.crumbs button:hover{color:var(--pri)}
+.tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.tag{font-size:12px;font-weight:500;background:var(--soft);color:var(--ink2);border-radius:6px;padding:3px 9px;white-space:nowrap}
+.tag.xpt{background:var(--goodbg);color:var(--good)}
+.tag.pri{background:var(--pri2);color:var(--pri)}
+.tags .dot{color:var(--line2);font-size:12px}
+.sb{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lead{color:var(--ink2);margin:8px 0 0!important;font-size:14px}
+.seg{display:flex;gap:6px;margin-top:18px;overflow-x:auto;scrollbar-width:none;padding-top:16px;border-top:1px solid var(--line)}
+.seg::-webkit-scrollbar{display:none}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 14px;font-size:14px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.seg button:hover{background:var(--soft)}
+.seg button.on{background:var(--pri2);color:var(--pri)}
+
+/* ===== buttons ===== */
+.btn,.nextbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--pri);background:var(--pri);color:#fff;padding:0 20px;border-radius:8px;font-weight:600;font-size:14px;min-height:44px;transition:background .15s}
+.btn:hover,.nextbtn:hover{background:var(--prih)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost,.nextbtn.alt{background:var(--card);color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover,.nextbtn.alt:hover{background:var(--soft)}
+.btn svg{width:16px;height:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ===== dashboard ===== */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.count{text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px 22px;background:var(--bg)}
+.count small{display:block;color:var(--mute);font-size:12px}
+.count .num{font-size:44px;font-weight:700;line-height:1.1;color:var(--pri)}
+.count span.u{font-weight:700;color:var(--pri);font-size:16px}
+@media(max-width:560px){.hero{grid-template-columns:1fr}.count{display:flex;align-items:baseline;gap:8px;justify-content:center}}
+.map{margin-top:10px;background:var(--bg2);border-radius:10px;position:relative;aspect-ratio:16/8;min-height:280px;max-height:420px;width:100%}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
 .map .node{cursor:pointer}
-.map .node:hover rect{stroke-width:4}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding-block:8px 32px}
-.termh{font-size:20px;margin:18px 0 4px;padding-left:12px;border-left:5px solid var(--pri)}
-.ccard{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s}
-.ccard:hover{transform:translateY(-3px);border-color:var(--pri)}
-.ccard .no{font-size:13px;color:var(--pri);font-weight:800}
-.ccard .t{font-size:20px;font-weight:800;line-height:1.35}
-.ccard .s{color:var(--mute);font-size:14px}
-.ccard.lock{opacity:.55}
-.stars{color:var(--xp);font-size:20px;letter-spacing:2px}
-.stars .off{color:var(--line)}
-.meter{height:8px;border-radius:5px;background:var(--pri2);overflow:hidden;margin-top:6px}
-.meter i{display:block;height:100%;background:var(--pri)}
-.chead{padding-block:22px 14px}
-.chead .back{background:none;border:0;color:var(--pri);font-weight:700;padding:0;margin-bottom:6px}
-.chead p{color:var(--mute);margin:6px 0 0}
-.tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
-.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-.tabs button{border:0;background:none;padding:12px 14px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
-.tabs button.on{color:var(--pri);border-color:var(--pri)}
-.pane{padding-block:20px 80px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px clamp(14px,3vw,24px);margin-bottom:16px}
-.box p{margin:0 0 10px}
-.yg{background:var(--bg2);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
-.yg div{margin:2px 0}
-.yg b{color:var(--pri)}
-.yg b::after{content:"：";color:var(--mute)}
-.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:.6em 0}
-.katex{font-size:1.08em}
-.scene{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px}
-.scene .k{width:40px;height:40px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700}
-.scene.dim{opacity:.35}
-.nextbtn{border:0;background:var(--pri);color:#fff;padding:12px 22px;border-radius:14px;font-weight:800;min-height:48px}
-.nextbtn.alt{background:var(--pri2);color:var(--pri)}
-.nextbtn:active{transform:scale(.97)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
-.fcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
-.fcard .fn{font-weight:800;color:var(--pri);font-size:15px}
-.fcard .fm{position:relative;min-height:40px}
-.fcard .cover{position:absolute;inset:0;border-radius:10px;background:var(--pri2);color:var(--pri);border:0;font-weight:800;display:grid;place-items:center}
-.fcard .mean{font-size:15px;color:var(--mute)}
-.exlist{display:grid;gap:10px;margin-bottom:18px}
-.exbtn{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.exbtn .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:14px;font-weight:800}
-.exbtn.done .ck{background:var(--good);border-color:var(--good);color:#fff}
-.exbtn small{color:var(--mute);display:block;font-size:13px}
-.step{border-left:4px solid var(--pri);padding:4px 0 4px 14px;margin:14px 0;animation:pop .35s ease}
-.step .why{background:var(--why);border-radius:10px;padding:8px 12px;font-size:15px}
-.step .why::before{content:"なんで？ → ";font-weight:800;color:#c78a00}
-@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.final{border:2px solid var(--good);background:var(--goodbg);border-radius:16px;padding:14px 18px;margin-top:16px}
-.final h3{color:var(--good)}
-.trap{border:2px dashed var(--bad);border-radius:16px;padding:12px 16px;margin-top:12px}
-.trap b{color:var(--bad)}
-.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-.combo{font-weight:800;color:var(--xp);font-size:15px}
-.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:12px 0}
-.ch{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px;min-height:56px;text-align:left;overflow-x:auto}
-.ch:hover{border-color:var(--pri)}
-.ch.ok{border-color:var(--good);background:var(--goodbg)}
-.ch.ng{border-color:var(--bad);background:var(--badbg)}
-.ch[disabled]{cursor:default}
-.res{font-weight:800;margin:6px 0}
+.map .node:hover rect{stroke-width:2.5}
+@media(max-width:600px){.map{aspect-ratio:4/5;max-height:none}}
+.termh{font-size:15px;font-weight:700;margin:8px 0 -4px;color:var(--ink2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.ccard{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sh);transition:border-color .15s,box-shadow .15s}
+.ccard:hover{border-color:var(--pri);box-shadow:0 4px 14px -6px rgba(37,99,235,.25)}
+.ccard .no{font-size:12px;color:var(--pri);font-weight:600}
+.ccard .t{font-size:16.5px;font-weight:700;line-height:1.45}
+.ccard .s{color:var(--mute);font-size:13px;line-height:1.6}
+.ccard .ft{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px}
+.stars{color:var(--xp);font-size:15px;letter-spacing:2px}
+.stars .off{color:var(--line2)}
+.meter{height:6px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--pri);border-radius:4px}
+.soon{border:1px dashed var(--line2);border-radius:var(--r);padding:18px;color:var(--mute);font-size:13.5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.tile{display:flex;align-items:center;gap:14px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+.tile:hover{border-color:var(--pri)}
+.tile .ic{width:42px;height:42px;border-radius:10px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.tile b{display:block;font-size:15px}
+.tile small{display:block;color:var(--mute);font-size:12.5px;line-height:1.5}
+.tile .go{margin-left:auto;color:var(--pri)}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:16px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:14px 18px;box-shadow:var(--sh)}
+.drow:hover{border-color:var(--pri)}
+.drow b{display:block;font-size:15px}
+.drow small{color:var(--mute);font-size:12.5px}
+.drow .go{color:var(--pri);font-weight:600;font-size:13.5px;white-space:nowrap}
+@media(max-width:560px){.drow{grid-template-columns:minmax(0,1fr) auto}.drow .mt{grid-column:1/-1;order:3}}
+
+/* ===== quiz (practice) ===== */
+.qno{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.qno b{font-size:16px;white-space:nowrap}
+.pbar{flex:1;height:7px;border-radius:4px;background:var(--soft);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--pri);border-radius:4px;transition:width .3s}
+.qtext{font-size:15px;margin-bottom:16px}
+.qtext .katex-display,.ex-q .katex-display{background:var(--bg2);border-radius:10px;padding:18px 12px;margin:14px 0}
+.opts{display:grid;gap:10px;margin:18px 0}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:10px 16px;min-height:56px;transition:border-color .12s,background .12s}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+.opt .rad{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;background:var(--card)}
+.opt .ol{font-weight:600;font-size:14px;flex:none;width:20px}
+.opt .oc{overflow-x:auto;overflow-y:hidden;flex:1;padding:2px 0}
+.opt.sel{border:2px solid var(--pri);background:var(--pri2);padding:9px 15px}
+.opt.sel .rad{border:0;background:var(--pri)}
+.opt.sel .rad::after,.opt.ok .rad::after{content:"";width:8px;height:4px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.opt.ok{border:2px solid var(--good);background:var(--goodbg);padding:9px 15px}
+.opt.ok .rad{border:0;background:var(--good)}
+.opt.ng{border-color:var(--bad);background:var(--badbg);opacity:.75}
+.opt.ng .rad{border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.qact{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.qdots{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.qdots button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-size:12.5px;font-weight:600;color:var(--ink2);padding:0}
+.qdots button.ok{background:var(--goodbg);border-color:var(--good);color:var(--good)}
+.qdots button.mid{background:var(--why);border-color:var(--whyk);color:var(--whyk)}
+.qdots button.cur{outline:2px solid var(--pri);outline-offset:1px}
+.callout{border-radius:8px;padding:10px 14px;font-size:14px;margin:6px 0 12px}
+.callout.h{background:var(--why)}
+.callout.h::before{content:"ヒント：";font-weight:700;color:var(--whyk)}
+.res{font-weight:700;margin:6px 0}
 .res.ok{color:var(--good)}.res.ng{color:var(--bad)}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:50;animation:pop .3s ease;white-space:nowrap}
-.boom{position:fixed;width:10px;height:10px;border-radius:2px;z-index:60;pointer-events:none;animation:fly .9s ease-out forwards}
-@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
-.lvup{position:fixed;inset:0;display:grid;place-items:center;z-index:70;background:color-mix(in srgb,var(--bg) 70%,transparent)}
-.lvup div{background:var(--pri);color:#fff;border-radius:28px;padding:28px 40px;text-align:center;animation:pop .4s ease}
-.lvup .num{font-size:64px;line-height:1}
-.lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:12px 0}
-.lab .fig{position:relative;aspect-ratio:1/1;background:var(--bg2);border-radius:16px}
+.combo{font-weight:700;color:var(--xp);font-size:13px}
+
+/* ===== story / examples / formulas ===== */
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:.6em 0}
+.katex{font-size:1.06em}
+.scene{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px}
+.scene .k{width:32px;height:32px;border-radius:50%;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:14px}
+.yg{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14px}
+.yg div{margin:2px 0}
+.yg b{color:var(--pri);font-weight:600}
+.yg b::after{content:"：";color:var(--mute)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+.fcard .fn{font-weight:600;color:var(--pri);font-size:13.5px}
+.fcard .fm{position:relative;min-height:40px;overflow-x:auto;overflow-y:hidden;background:var(--bg2);border-radius:8px;padding:2px 10px;margin:8px 0}
+.fcard .cover{position:absolute;inset:0;border-radius:8px;background:var(--pri2);color:var(--pri);border:1px dashed var(--pri);font-weight:600;display:grid;place-items:center;font-size:13.5px}
+.fcard .mean{font-size:13.5px;color:var(--ink2)}
+.fgh{font-size:14px;margin:6px 0 10px;color:var(--mute);font-weight:600}
+.exlist{display:grid;gap:10px}
+.exbtn{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:10px 16px;min-height:56px;width:100%}
+.exbtn:hover{border-color:var(--pri)}
+.exbtn.cur{border:2px solid var(--pri);background:var(--pri2);padding:9px 15px}
+.exbtn .ck{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;font-size:11px;font-weight:700}
+.exbtn.done .ck{background:var(--good);border-color:var(--good);color:#fff}
+.exbtn b{font-weight:600;font-size:14.5px}
+.exbtn small{color:var(--mute);display:block;font-size:12px}
+.step{border-left:3px solid var(--pri);padding:2px 0 2px 16px;margin:16px 0;animation:pop .3s ease}
+.step .why{background:var(--why);border-radius:8px;padding:8px 12px;font-size:14px}
+.step .why::before{content:"なんで？ → ";font-weight:700;color:var(--whyk)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.final{border:1px solid var(--good);background:var(--goodbg);border-radius:10px;padding:14px 18px;margin-top:18px}
+.final h3{color:var(--good)}
+.trap{border:1px dashed var(--bad);border-radius:10px;padding:12px 16px;margin-top:12px;font-size:14px}
+.trap b{color:var(--bad)}
+.lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:12px 0}
+.lab .fig{position:relative;aspect-ratio:1/1;background:var(--bg2);border-radius:10px}
 .lab .fig.wide{aspect-ratio:auto;height:220px;grid-column:1/-1}
 .lab .fig svg{position:absolute;inset:0;width:100%;height:100%}
-.lab label{display:block;font-size:14px;font-weight:700}
+.lab label{display:block;font-size:13.5px;font-weight:600}
 .lab input[type=range]{width:100%;accent-color:var(--pri);height:32px}
-.readout{font-size:15px;background:var(--bg2);border-radius:12px;padding:10px 14px}
-svg text{font-family:"M PLUS Rounded 1c",sans-serif}
-.soon{border:2px dashed var(--line);border-radius:20px;padding:18px;color:var(--mute)}
-.foot{color:var(--mute);font-size:13px;padding-bottom:40px}
-.reset{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;color:var(--mute);font-size:13px}
-.wbanner{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:2px solid var(--pri);background:linear-gradient(120deg,var(--pri2),var(--card));border-radius:20px;padding:16px 20px;margin:8px 0 4px}
-.wbanner .ic{font-size:30px;flex:none;width:54px;height:54px;border-radius:16px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800}
-.wbanner b{font-size:19px;display:block}
-.wbanner small{color:var(--mute);font-size:14px;display:block;line-height:1.5}
-.wbanner .go{margin-left:auto;color:var(--pri);font-weight:800;white-space:nowrap}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
-.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;min-height:40px}
+.readout{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
+.foot{color:var(--mute);font-size:12.5px;line-height:1.8}
+.reset{background:none;border:1px solid var(--line2);border-radius:8px;padding:4px 12px;color:var(--mute);font-size:12.5px}
+
+/* ===== words / formula list ===== */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:4px 14px;font-weight:500;font-size:13px;min-height:36px}
+.chip:hover{border-color:var(--pri)}
 .chip.on{border-color:var(--pri);background:var(--pri);color:#fff}
-.chip small{opacity:.75;font-weight:500;margin-left:4px}
-.tool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.tbtn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:800;font-size:14px;min-height:44px}
+.chip small{opacity:.7;margin-left:4px}
+.tool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.tbtn{border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:6px 14px;font-weight:500;font-size:13.5px;min-height:40px}
 .tbtn.on{border-color:var(--pri);color:var(--pri);background:var(--pri2)}
+.wsrch{flex:1 1 200px;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;font:inherit;font-size:14px;min-height:40px}
 .wcard{position:relative;width:100%;min-height:300px;border:0;padding:0;background:none;perspective:1400px;display:block;text-align:left}
 .wcard .in{position:relative;width:100%;min-height:300px;transition:transform .45s;transform-style:preserve-3d;display:grid}
 .wcard.flip .in{transform:rotateY(180deg)}
-.wcard .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:22px clamp(18px,4vw,32px);display:flex;flex-direction:column;gap:10px;border:2px solid var(--line);background:var(--card);box-shadow:0 10px 30px -18px rgba(20,30,120,.35)}
-.wcard .back{transform:rotateY(180deg);border-color:var(--pri)}
-.wcard .lab2{font-size:13px;font-weight:800;color:var(--pri);display:flex;justify-content:space-between;gap:8px}
-.wcard .big{font-size:clamp(26px,6vw,38px);font-weight:800;line-height:1.3;margin:auto 0;text-align:center}
-.wcard .mid{font-size:clamp(17px,3.6vw,20px);line-height:1.75;margin:auto 0}
-.wcard .rd{text-align:center;color:var(--mute);font-size:14px}
-.wcard .hint{text-align:center;color:var(--mute);font-size:13px}
-.easy{background:var(--why);border-radius:12px;padding:8px 12px;font-size:15px}
-.easy::before{content:"かみくだくと → ";font-weight:800;color:#c78a00}
+.wcard .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);padding:22px clamp(18px,4vw,32px);display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh)}
+.wcard .back{transform:rotateY(180deg);border:2px solid var(--pri)}
+.wcard .lab2{font-size:12.5px;font-weight:600;color:var(--pri);display:flex;justify-content:space-between;gap:8px}
+.wcard .big{font-size:clamp(24px,5vw,34px);font-weight:700;line-height:1.35;margin:auto 0;text-align:center}
+.wcard .mid{font-size:clamp(16px,3.2vw,18px);line-height:1.8;margin:auto 0}
+.wcard .rd{text-align:center;color:var(--mute);font-size:13.5px}
+.wcard .hint{text-align:center;color:var(--mute);font-size:12.5px}
+.mid{font-size:16px;line-height:1.8}
+.big{font-size:clamp(22px,4vw,28px);font-weight:700}
+.easy{background:var(--why);border-radius:8px;padding:8px 12px;font-size:14px}
+.easy::before{content:"かみくだくと → ";font-weight:700;color:var(--whyk)}
 .wnav{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;margin-top:14px}
-.wnav .nextbtn{min-height:54px}
-.wnav .ng{background:var(--badbg);color:var(--bad)}
-.wnav .ok{background:var(--goodbg);color:var(--good)}
-.wprog{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px;color:var(--mute);font-size:14px}
-.wtag{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:1px 8px;background:var(--pri2);color:var(--pri)}
+.wnav .nextbtn{min-height:50px}
+.wnav .ng{background:var(--badbg);color:var(--bad);border-color:var(--badbg)}
+.wnav .ok{background:var(--goodbg);color:var(--good);border-color:var(--goodbg)}
+.wnav .nextbtn:disabled{opacity:.4}
+.wprog{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;color:var(--mute);font-size:13.5px}
+.wtag{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:2px 9px;background:var(--pri2);color:var(--pri)}
 .wtag.k{background:var(--goodbg);color:var(--good)}
-.wlist{display:grid;gap:10px}
-.wrow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-align:left;width:100%}
+.wlist{display:grid;gap:10px;margin-bottom:18px}
+.wrow{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;text-align:left;width:100%;box-shadow:var(--sh)}
 .wrow .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.wrow .h b{font-size:18px}
+.wrow .h b{font-size:16px}
 .wrow .h small{color:var(--mute)}
-.wrow .mk{margin-left:auto;border:2px solid var(--line);background:var(--card);border-radius:10px;font-size:13px;font-weight:800;padding:2px 10px;color:var(--mute)}
+.wrow .mk{margin-left:auto;border:1px solid var(--line2);background:var(--card);border-radius:6px;font-size:12px;font-weight:600;padding:2px 10px;color:var(--mute)}
 .wrow .mk.k{border-color:var(--good);color:var(--good);background:var(--goodbg)}
-.wrow .m{margin:6px 0}
-.wrow .m.hid{color:transparent;background:var(--bg2);border-radius:10px;user-select:none;min-height:1.7em}
+.wrow .m{margin:6px 0;font-size:14.5px}
+.wrow .m.hid{color:transparent;background:var(--soft);border-radius:8px;user-select:none;min-height:1.7em;cursor:pointer}
 .wrow .m.hid *{visibility:hidden}
-.fsec{margin:26px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:2px solid var(--line)}
-.fsec .no{color:var(--pri);font-weight:800;font-size:13px}
-.fsec h2{margin:0;font-size:clamp(20px,4vw,26px)}
-.fsec .to{margin-left:auto;border:0;background:none;color:var(--pri);font-weight:800;font-size:14px;padding:4px 0}
-.fgh{font-size:16px;margin:14px 0 8px;color:var(--mute)}
-.fcard .fm{overflow-x:auto;overflow-y:hidden}
-.wsrch{flex:1 1 200px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;font:inherit;min-height:44px}
+.fsec{margin:10px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fsec .no{color:var(--pri);font-weight:600;font-size:12.5px}
+.fsec h2{margin:0;font-size:18px}
+.fsec .to{margin-left:auto;border:0;background:none;color:var(--pri);font-weight:600;font-size:13.5px;padding:4px 0}
+.choices{display:grid;gap:10px;margin:14px 0}
+.ch{border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:12px 16px;min-height:52px;text-align:left;overflow-x:auto;width:100%}
+.ch:hover:not(:disabled){border-color:var(--pri)}
+.ch.ok{border:2px solid var(--good);background:var(--goodbg)}
+.ch.ng{border-color:var(--bad);background:var(--badbg)}
+.ch[disabled]{cursor:default}
 @media(max-width:520px){.wnav{grid-template-columns:1fr 1fr}.wnav .nav{order:2}}
+
+/* ===== effects ===== */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px;z-index:50;animation:pop .3s ease;white-space:nowrap;box-shadow:0 8px 24px -8px rgba(0,0,0,.3)}
+.boom{position:fixed;width:8px;height:8px;border-radius:2px;z-index:60;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+.lvup{position:fixed;inset:0;display:grid;place-items:center;z-index:70;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.lvup div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 44px;text-align:center;animation:pop .4s ease;box-shadow:0 20px 50px -20px rgba(37,99,235,.4);font-weight:600}
+.lvup .num{font-size:56px;line-height:1.1;color:var(--pri);font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:600px){.hero{grid-template-columns:1fr}.count{text-align:left}.map{aspect-ratio:4/5;max-height:none}}
 </style>
 
-<header class="top"><div class="wrap">
-  <button class="logo" onclick="go('home')">信号処理<b>道場</b></button>
-  <div class="lv"><span class="lvbadge" id="lvb">Lv.1</span><div class="xpbar"><i id="xpi" style="width:0"></i></div><span class="xptxt num" id="xpt">0 XP</span></div>
+<header class="top"><div class="wrap hbar">
+  <button class="brand" onclick="go('home')" aria-label="ダッシュボードへ"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17h4l3-9 5 17 4-13 3 7 2-2h7"/></svg><span><b>信号処理道場</b><small>SIGNAL PROCESSING DOJO</small></span></button>
+  <nav class="gnav" id="gnav"><button data-n="home">ダッシュボード</button><button data-n="drill">道場演習</button><button data-n="formulas">公式集</button><button data-n="words">単語帳</button></nav>
+  <div class="lvcard"><span class="lvn num" id="lvb">Lv.1</span><span class="lvx"><small class="num" id="xpt">0 / 60 XP</small><span class="xpbar"><i id="xpi"></i></span></span><span class="badge" id="ttl">入門生</span></div>
 </div></header>
 <main id="app"><div class="wrap" style="padding-block:40px">読み込み中…</div></main>
+
 
 <script src="katex.min.js"></script>
 <script src="auto-render.min.js"></script>
@@ -212,105 +314,152 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const tx=v=>v==null?'':String(v).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$)/).map((p,i)=>i%2?p:p.replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>')).join('');
 const math=el=>{try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}};
 const lvOf=xp=>{let l=1,need=60,acc=0;while(xp>=acc+need){acc+=need;l++;need=Math.round(need*1.25)}return{l,cur:xp-acc,need}};
-const hud=()=>{const v=lvOf(S.xp);$('#lvb').textContent='Lv.'+v.l;$('#xpi').style.width=(100*v.cur/v.need)+'%';$('#xpt').textContent=S.xp+' XP';};
+// ---- 日ごとの記録（連続日数・本日の修練状況） ----
+const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const GOAL=10;
+const today=()=>{const d=ymd();if(!S.day||S.day.d!==d)S.day={d,n:0,ok:0,q:{}};return S.day};
+const touch=()=>{const d=ymd();if(!S.days)S.days=[];if(!S.days.includes(d)){S.days.push(d);if(S.days.length>60)S.days=S.days.slice(-60)}};
+const streak=()=>{const set=new Set(S.days||[]);const d=new Date();if(!set.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n};
+const rank=l=>l>=15?'師範':l>=10?'師範代':l>=6?'門下生':l>=3?'道場生':'入門生';
+const answered=(key,first)=>{const t=today();touch();if(!t.q[key]){t.q[key]=1;t.n++;if(first)t.ok++}save()};
+const hud=()=>{const v=lvOf(S.xp);$('#lvb').textContent='Lv.'+v.l;$('#xpi').style.width=(100*v.cur/v.need)+'%';$('#xpt').textContent=`${v.cur.toLocaleString()} / ${v.need.toLocaleString()} XP`;$('#ttl').textContent=`${rank(v.l)}｜🔥 ${streak()}日連続`;};
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1600)};
-const boom=(x,y)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#2b3cff','#ffc22e','#ff4d6d','#3ddc97'];for(let i=0;i<22;i++){const b=document.createElement('i');b.className='boom';const a=Math.random()*6.28,r=60+Math.random()*120;b.style.cssText=`left:${x}px;top:${y}px;background:${cs[i%4]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-40}px`;document.body.appendChild(b);setTimeout(()=>b.remove(),950)}};
-const gain=(key,n,why)=>{if(key&&S.done[key])return false;if(key)S.done[key]=1;const before=lvOf(S.xp).l;S.xp+=n;save();hud();toast(`+${n} XP  ${why||''}`);const after=lvOf(S.xp).l;if(after>before){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div><div>レベルアップ！</div><div class="num">Lv.${after}</div></div>`;o.onclick=()=>o.remove();document.body.appendChild(o);setTimeout(()=>o.remove(),1800);boom(innerWidth/2,innerHeight/2)}return true};
-const chStat=c=>{const st=c.story.length,sd=c.story.filter((_,i)=>S.done[c.id+'-s'+i]).length;const ed=c.examples.filter(e=>S.done[c.id+'-e'+e.id]).length;const pr=c.practice.length,pc=c.practice.filter((_,i)=>S.ans[c.id+'-p'+i]===1).length;let stars=0;if(st&&sd===st)stars++;if(c.examples.length&&ed===c.examples.length)stars++;if(pr&&pc/pr>=.8)stars++;const tot=st+c.examples.length+pr;return{stars,pct:tot?Math.round(100*(sd+ed+pc)/tot):0,sd,ed,pc}};
+const boom=(x,y)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#2563eb','#f5a524','#60a5fa','#10b981'];for(let i=0;i<22;i++){const b=document.createElement('i');b.className='boom';const a=Math.random()*6.28,r=60+Math.random()*120;b.style.cssText=`left:${x}px;top:${y}px;background:${cs[i%4]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-40}px`;document.body.appendChild(b);setTimeout(()=>b.remove(),950)}};
+const gain=(key,n,why)=>{if(key&&S.done[key])return false;if(key)S.done[key]=1;touch();const before=lvOf(S.xp).l;S.xp+=n;save();hud();toast(`+${n} XP  ${why||''}`);const after=lvOf(S.xp).l;if(after>before){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div><div>レベルアップ！</div><div class="num">Lv.${after}</div><div style="color:var(--mute);font-size:13px">称号：${rank(after)}</div></div>`;o.onclick=()=>o.remove();document.body.appendChild(o);setTimeout(()=>o.remove(),1800);boom(innerWidth/2,innerHeight/2)}return true};
+const chStat=c=>{const st=c.story.length,sd=c.story.filter((_,i)=>S.done[c.id+'-s'+i]).length;const ed=c.examples.filter(e=>S.done[c.id+'-e'+e.id]).length;const pr=c.practice.length,pc=c.practice.filter((_,i)=>S.ans[c.id+'-p'+i]===1).length,pa=c.practice.filter((_,i)=>S.ans[c.id+'-p'+i]!=null).length;let stars=0;if(st&&sd===st)stars++;if(c.examples.length&&ed===c.examples.length)stars++;if(pr&&pc/pr>=.8)stars++;const tot=st+c.examples.length+pr;return{stars,pct:tot?Math.round(100*(sd+ed+pc)/tot):0,sd,ed,pc,pa}};
 const starH=n=>'<span class="stars">'+[0,1,2].map(i=>i<n?'★':'<span class="off">★</span>').join('')+'</span>';
 window.go=(h)=>{location.hash=h==='home'?'':h;if(h==='home')route()};
+window.goPrac=id=>{route.nextTab='prac';if(location.hash.slice(1)===id){tab='prac';route()}else go(id)};
 let tab='story';
 function daysLeft(){const now=new Date();const t=new Date(2026,11,18);const a=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((t-a)/864e5)}
+const short=c=>c.term==='前期'?'前期'+c.no+'回':'STAGE '+c.no;
+const ICON={bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',arr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'};
 
-function mapSVG(){
-  const byId=id=>window.CH.find(c=>c.id===id);
-  const N=[{id:'ch0',x:22,y:26,t:'フーリエ変換',s:'s = jω（虚軸だけ）',c:'#2b3cff'},{id:'ch1',x:78,y:26,t:'ラプラス変換',s:'s = σ+jω（平面全体）',c:'#2b3cff'},{id:'ch2dtft',x:22,y:74,t:'DTFT',s:'z = e^{jω}（単位円）',c:'#e8364f'},{id:'ch2',x:78,y:74,t:'z変換',s:'z = re^{jω}（平面全体）',c:'#e8364f'}];
-  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="4つの変換の関係マップ"></svg>`+
-  `<div id="mapnodes"></div>`;
+// ---- 共通レイアウト（メイン＋右サイドバー） ----
+let sideFn=()=>'';
+const page=(main,side)=>{sideFn=side||(()=>sideHTML({}));$('#app').innerHTML=`<div class="wrap layout"><div class="mainc">${main}</div><aside class="side" id="side"></aside></div>`;rside()};
+const rside=()=>{const s=$('#side');if(s){s.innerHTML=sideFn();math(s);s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>b.dataset.prac?goPrac(b.dataset.go):go(b.dataset.go))}};
+const allF=()=>window.CH.flatMap(c=>c.formulas.flatMap(g=>g.items.map(f=>({c,f}))));
+function sideHTML({f,advice,next}){
+  const t=today(),p=Math.min(1,t.ok/GOAL),C=2*Math.PI*22,rate=t.n?Math.round(100*t.ok/t.n):0;
+  if(!f){const L0=allF().filter(x=>x.f.tex.length<70&&!/\\text|\\begin/.test(x.f.tex)),L=L0.length?L0:allF();let h=0;for(const ch of ymd())h=(h*31+ch.charCodeAt(0))%9973;const x=L[h%L.length];f=x&&x.f}
+  if(!advice){const d=daysLeft();advice=d>3?'まずはストーリーを読んで流れをつかもう。そのあと例題を「次の1行」で1行ずつ、自分で予想しながら進めると力がつくよ。':d>0?`テストまであと${d}日。公式集の暗記モードで「式を見ずに言えるか」を確認して、練習問題で数字が変わっても解けるかを試そう。`:'テスト当日！公式集を上からざっと見返して、定義式を書けるか最終チェックしよう。'}
+  if(next===undefined){const c=window.CH.find(c=>c.practice.some((_,i)=>S.ans[c.id+'-p'+i]==null));next=c?{c}:null}
+  return `<div class="panel"><h4>本日の修練状況</h4><div class="ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--soft)" stroke-width="4.5"/><circle cx="26" cy="26" r="22" fill="none" stroke="var(--pri)" stroke-width="4.5" stroke-linecap="${p?'round':'butt'}" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)" class="num">${Math.round(p*100)}%</text></svg><div><b class="num">${t.ok} / ${GOAL} 問正解</b><small>正答率：<span class="num">${rate}%</span>（${t.n}問挑戦）</small></div></div></div>`+
+  (f?`<div class="panel"><h4>重要公式の確認</h4><div class="fbox"><div class="fn">${esc(f.name)}</div>$$${f.tex}$$</div></div>`:'')+
+  `<div class="panel"><h4>学習アドバイス</h4><p class="adv">${tx(advice)}</p>${next?`<button class="nextup" data-go="${next.c.id}" data-prac="1"><small>次の演習</small><b>${esc(short(next.c))}：${esc(next.c.title)}</b></button>`:''}</div>`;
 }
+const phead=(crumb,title,desc,right,seg)=>`<div class="panel"><div class="crumbs"><button onclick="go('home')">ダッシュボード</button>${crumb?` / <span>${crumb}</span>`:''}</div><div class="sb"><h1>${title}</h1>${right||''}</div>${desc?`<p class="lead">${desc}</p>`:''}${seg||''}</div>`;
 function drawMap(){
   const box=$('.map');if(!box)return;const W=box.clientWidth,H=box.clientHeight;const phone=W<520;
   const nodes=[{id:'ch0',col:0,row:0,t:'フーリエ変換',s:'s = jω だけ見る'},{id:'ch1',col:1,row:0,t:'ラプラス変換',s:'s = σ + jω 全体'},{id:'ch2',col:0,row:1,t:'DTFT',s:'単位円の上だけ',sub:true},{id:'ch2',col:1,row:1,t:'z変換',s:'z = re^{jω} 全体'}];
-  const bw=Math.min(phone?W*0.40:W*0.30,260),bh=phone?84:92,mx=phone?W*0.27:W*0.25,my=H*0.27;
+  const bw=Math.min(phone?W*0.40:W*0.30,250),bh=phone?80:86,mx=phone?W*0.27:W*0.25,my=H*0.27;
   const pos=n=>({x:n.col?W-mx:mx,y:n.row?H-my:my});
   const st=id=>{const c=window.CH.find(c=>c.id===id);return c?chStat(c).stars:0};
-  const arrow=(x1,y1,x2,y2,lab,col,lx,ly)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="3" marker-end="url(#ah)" stroke-dasharray="7 6"><animate attributeName="stroke-dashoffset" from="26" to="0" dur="1.2s" repeatCount="indefinite"/></line><text x="${lx}" y="${ly}" text-anchor="middle" font-size="${phone?13:15}" font-weight="700" fill="var(--ink)">${lab}</text>`;
+  const fs=phone?12:13.5;
+  const arrow=(x1,y1,x2,y2,lab,lx,ly)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width="1.6" marker-end="url(#ah)" stroke-dasharray="5 5"><animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.2s" repeatCount="indefinite"/></line><text x="${lx}" y="${ly}" text-anchor="middle" font-size="${fs}" font-weight="500" fill="var(--ink2)">${lab}</text>`;
   const p=nodes.map(pos);
   let s=`<svg width="${W}" height="${H}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>`;
-  s+=`<text x="16" y="28" font-size="14" font-weight="800" fill="var(--pri)">連続時間の世界</text><text x="16" y="${H-16}" font-size="14" font-weight="800" fill="var(--bad)">離散時間の世界（サンプリング後）</text>`;
-  s+=arrow(p[0].x+bw/2+6,p[0].y,p[1].x-bw/2-10,p[1].y,'減衰因子 e^(−σt) を掛ける →','var(--mute)',W/2,phone?p[0].y-bh/2-14:p[0].y-12);
-  s+=arrow(p[2].x+bw/2+6,p[2].y,p[3].x-bw/2-10,p[3].y,'減衰 r^(−n) を掛ける →','var(--mute)',W/2,phone?p[2].y+bh/2+24:p[2].y-12);
-  s+=arrow(p[0].x,p[0].y+bh/2+4,p[2].x,p[2].y-bh/2-10,'','var(--mute)',0,0)+`<text x="${p[0].x+10}" y="${H/2+5}" font-size="${phone?13:15}" font-weight="700" fill="var(--ink)">サンプリング</text>`;
-  s+=arrow(p[1].x,p[1].y+bh/2+4,p[3].x,p[3].y-bh/2-10,'','var(--mute)',0,0)+`<text x="${p[1].x+10}" y="${H/2+5}" font-size="${phone?13:15}" font-weight="700" fill="var(--ink)">z = eˢᵀ</text>`;
+  s+=`<text x="14" y="24" font-size="12" font-weight="700" fill="var(--pri)">連続時間の世界</text><text x="14" y="${H-12}" font-size="12" font-weight="700" fill="var(--bad)">離散時間の世界（サンプリング後）</text>`;
+  s+=arrow(p[0].x+bw/2+6,p[0].y,p[1].x-bw/2-10,p[1].y,'減衰因子 e^(−σt) を掛ける →',W/2,phone?p[0].y-bh/2-12:p[0].y-10);
+  s+=arrow(p[2].x+bw/2+6,p[2].y,p[3].x-bw/2-10,p[3].y,'減衰 r^(−n) を掛ける →',W/2,phone?p[2].y+bh/2+22:p[2].y-10);
+  s+=arrow(p[0].x,p[0].y+bh/2+4,p[2].x,p[2].y-bh/2-10,'',0,0)+`<text x="${p[0].x+10}" y="${H/2+5}" font-size="${fs}" font-weight="500" fill="var(--ink2)">サンプリング</text>`;
+  s+=arrow(p[1].x,p[1].y+bh/2+4,p[3].x,p[3].y-bh/2-10,'',0,0)+`<text x="${p[1].x+10}" y="${H/2+5}" font-size="${fs}" font-weight="500" fill="var(--ink2)">z = eˢᵀ</text>`;
   nodes.forEach((n,i)=>{const q=p[i];const col=n.row?'var(--bad)':'var(--pri)';const k=st(n.id);
-    s+=`<g class="node" data-go="${n.id}" tabindex="0" role="button"><rect x="${q.x-bw/2}" y="${q.y-bh/2}" width="${bw}" height="${bh}" rx="18" fill="var(--card)" stroke="${col}" stroke-width="2.5"/><text x="${q.x}" y="${q.y-10}" text-anchor="middle" font-size="${phone?16:19}" font-weight="800" fill="${col}">${n.t}</text><text x="${q.x}" y="${q.y+12}" text-anchor="middle" font-size="${phone?11.5:13}" fill="var(--mute)">${n.s.replace('e^{jω}','e^(jω)')}</text>${n.sub?'':`<text x="${q.x}" y="${q.y+34}" text-anchor="middle" font-size="16" fill="#ffc22e">${'★'.repeat(k)}<tspan fill="var(--line)">${'★'.repeat(3-k)}</tspan></text>`}</g>`});
+    s+=`<g class="node" data-go="${n.id}" tabindex="0" role="button"><rect x="${q.x-bw/2}" y="${q.y-bh/2}" width="${bw}" height="${bh}" rx="10" fill="var(--card)" stroke="${col}" stroke-width="1.5"/><text x="${q.x}" y="${q.y-10}" text-anchor="middle" font-size="${phone?15:17}" font-weight="700" fill="${col}">${n.t}</text><text x="${q.x}" y="${q.y+11}" text-anchor="middle" font-size="${phone?11:12}" fill="var(--mute)">${n.s.replace('e^{jω}','e^(jω)')}</text>${n.sub?'':`<text x="${q.x}" y="${q.y+31}" text-anchor="middle" font-size="14" fill="#f5a524">${'★'.repeat(k)}<tspan fill="var(--line2)">${'★'.repeat(3-k)}</tspan></text>`}</g>`});
   s+='</svg>';box.innerHTML=s;
   box.querySelectorAll('.node').forEach(g=>{g.onclick=()=>go(g.dataset.go);g.onkeydown=e=>{if(e.key==='Enter')go(g.dataset.go)}});
 }
 let mapRO=null;
+const ccard=c=>{const t=chStat(c);return `<button class="ccard" onclick="go('${c.id}')"><span class="no">${c.label||'STAGE '+c.no}</span><span class="t">${esc(c.title)}</span><span class="s">${c.sub}</span><div class="meter"><i style="width:${t.pct}%"></i></div><span class="ft"><span class="s num">${t.pct}% クリア</span>${starH(t.stars)}</span></button>`};
 
 function home(){
-  const d=daysLeft();
-  $('#app').innerHTML=`<div class="wrap">
-  <section class="hero"><div><h1>信号処理 後期テスト道場</h1><p>後期のラプラス変換・z変換と、テストに入る前期のフーリエ級数〜FFTを、基礎から1ステージずつクリアしていこう。下のマップの箱をタップしてもステージに入れるよ。</p></div>
-  <div class="count"><small>テスト（12/18）まで</small><span class="num">${d>0?d:0}</span><span style="font-weight:800;font-size:22px;color:var(--pri)"> 日</span></div></section>
-  <button class="wbanner" onclick="go('words')"><span class="ic">語</span><span><b>単語対策</b><small>用語の意味を答える問題用。フラッシュカード・4択・一覧で ${window.WORDS.length} 語（覚えた ${window.WORDS.filter(w=>S.wk&&S.wk[w[0]+':'+w[1]]).length} 語）</small></span><span class="go">→</span></button>
-  <button class="wbanner" onclick="go('formulas')"><span class="ic">∑</span><span><b>公式一覧</b><small>全ステージの公式 ${window.CH.reduce((n,c)=>n+c.formulas.reduce((m,g)=>m+g.items.length,0),0)} 個を1ページで。章で絞り込み・検索・暗記モードつき</small></span><span class="go">→</span></button>
-  <div class="map" role="img" aria-label="フーリエ変換・ラプラス変換・DTFT・z変換の関係"></div>
-  ${[['後期','後期の範囲'],['前期','前期の範囲（テストに入る）']].map(([tm,lab])=>{const L=window.CH.filter(c=>(c.term||'後期')===tm);return L.length?`<h2 class="termh">${lab}</h2><section class="cards">${L.map(c=>{const t=chStat(c);return `<button class="ccard" onclick="go('${c.id}')"><span class="no">${c.label||'STAGE '+c.no}</span><span class="t">${esc(c.title)}</span><span class="s">${c.sub}</span>${starH(t.stars)}<div class="meter"><i style="width:${t.pct}%"></i></div><span class="s num">${t.pct}% クリア</span></button>`}).join('')}${tm==='後期'?'<div class="soon"><b>次のステージ</b><br>先生の新しい資料がアップされたら、ここに追加されるよ。</div>':''}</section>`:''}).join('')}
-  <p class="foot">★1 ストーリーを最後まで読む ／ ★2 例題を全部解き終える ／ ★3 練習問題を8割正解（1回目で正解したものだけカウント）。進み具合はこの端末のブラウザに保存されるよ。 <button class="reset" onclick="if(this.dataset.c){localStorage.removeItem('${KEY}');location.reload()}else{this.dataset.c=1;this.textContent='もう一度押すとリセット'}">記録をリセット</button></p></div>`;
-  math($('#app'));
+  const d=daysLeft(),W=window.WORDS,known=W.filter(w=>S.wk&&S.wk[w[0]+':'+w[1]]).length,nf=allF().length;
+  const nx=window.CH.find(c=>c.practice.some((_,i)=>S.ans[c.id+'-p'+i]==null));
+  page(`<div class="panel"><div class="hero"><div><div class="tags"><span class="tag pri">後期テスト 12/18</span><span class="tag">全 ${window.CH.length} ステージ</span><span class="tag xpt">合計 ${S.xp.toLocaleString()} XP</span></div><h1>信号処理 後期テスト道場</h1><p class="lead">後期のラプラス変換・z変換と、テストに入る前期のフーリエ級数〜FFTを、基礎から1ステージずつクリアしていこう。</p>
+    <div class="row" style="margin-top:16px">${nx?`<button class="btn" onclick="goPrac('${nx.id}')">道場演習を始める ${ICON.arr}</button>`:''}<button class="btn ghost" onclick="go('drill')">ステージを選ぶ</button></div></div>
+    <div class="count"><small>テストまで</small><span class="num">${d>0?d:0}</span><span class="u"> 日</span></div></div></div>
+  <div class="tiles"><button class="tile" onclick="go('formulas')"><span class="ic">∑</span><span><b>公式集</b><small>全ステージの公式 ${nf} 個。絞り込み・検索・暗記モード</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button><button class="tile" onclick="go('words')"><span class="ic">語</span><span><b>単語帳</b><small>用語 ${W.length} 語（覚えた ${known} 語）。カード・4択・一覧</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button></div>
+  <div class="panel"><h2 style="margin:0">4つの変換の関係マップ</h2><p class="lead" style="margin-top:2px!important">箱をタップするとそのステージに入れるよ。</p><div class="map" role="img" aria-label="フーリエ変換・ラプラス変換・DTFT・z変換の関係"></div></div>
+  ${[['後期','後期の範囲'],['前期','前期の範囲（テストに入る）']].map(([tm,lab])=>{const L=window.CH.filter(c=>(c.term||'後期')===tm);return L.length?`<h2 class="termh">${lab}</h2><section class="cards">${L.map(ccard).join('')}${tm==='後期'?'<div class="soon"><b>次のステージ</b><br>先生の新しい資料がアップされたら、ここに追加されるよ。</div>':''}</section>`:''}).join('')}
+  <p class="foot">★1 ストーリーを最後まで読む ／ ★2 例題を全部解き終える ／ ★3 練習問題を8割正解（1回目で正解したものだけカウント）。進み具合はこの端末のブラウザに保存されるよ。 <button class="reset" onclick="if(this.dataset.c){localStorage.removeItem('${KEY}');location.reload()}else{this.dataset.c=1;this.textContent='もう一度押すとリセット'}">記録をリセット</button></p>`);
+  math($('.mainc'));
   mapRO?.disconnect();mapRO=new ResizeObserver(drawMap);mapRO.observe($('.map'));
+}
+function drill(){
+  const sec=tm=>{const L=window.CH.filter(c=>(c.term||'後期')===tm);return L.length?`<h2 class="termh">${tm==='後期'?'後期の範囲':'前期の範囲'}</h2>`+L.map(c=>{const t=chStat(c),N=c.practice.length;return `<button class="drow" onclick="goPrac('${c.id}')"><span><small>${c.label||'STAGE '+c.no}</small><b>${esc(c.title)}</b></span><span class="mt"><small class="num">1回目で正解 ${t.pc} / ${N}</small><div class="meter"><i style="width:${N?100*t.pc/N:0}%"></i></div></span><span class="go">演習する →</span></button>`}).join(''):''};
+  page(phead('道場演習','道場演習','授業資料の問題の数字を変えたテスト型の4択。1問ずつ選んで「解答を送信」。1回目で正解すると +20 XP、3連続からコンボボーナス。')+sec('後期')+sec('前期'));
 }
 
 function chapter(c){
   const t=chStat(c);
-  $('#app').innerHTML=`<div class="wrap chead"><button class="back" onclick="go('home')">← マップに戻る</button><div class="row" style="justify-content:space-between"><div><span class="no" style="color:var(--pri);font-weight:800;font-size:13px">${c.label||'STAGE '+c.no}</span><h1 style="font-size:clamp(26px,5vw,38px)">${esc(c.title)}</h1></div>${starH(t.stars)}</div><p>${c.sub}</p></div>
-  <nav class="tabs"><div class="wrap">${[['story','ストーリー'],['formula','公式まとめ'],['ex','例題'],['prac','練習問題']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div></nav>
-  <div class="wrap pane" id="pane"></div>`;
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;chapter(c);scrollTo({top:0})});
+  const seg=`<nav class="seg">${[['story','ストーリー'],['formula','公式まとめ'],['ex','例題'],['prac','練習問題']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</nav>`;
+  page(phead(esc(c.label||'STAGE '+c.no),esc(c.title),c.sub,starH(t.stars),seg)+'<div id="pane" class="mainc"></div>');
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;chapter(c);scrollTo({top:0})});
+  const advs={story:'1場面ずつ「わかった！次へ」で進もう。黄色の「用語」の枠は、難しい言葉の意味。分からない言葉が出たらまずそこを見て。',formula:'右上の「暗記モード」で式を隠して、名前だけ見て式を書けるか試そう。テストの「定義式」問題はここから出る。',ex:'「次の1行」を押す前に、次に何をするか自分で予想してみて。外れたら黄色の「なんで？」を読めばOK。',prac:'選択肢の違いを1か所ずつ比べよう。符号（＋かー）、積分・総和の範囲、連続 t か離散 n か、がよくひっかけになる。'};
+  const L=c.formulas.flatMap(g=>g.items);
+  sideFn=()=>sideHTML({f:L[(tab==='prac'?(S.qi?.[c.id]||0):0)%L.length],advice:sideFn.adv||advs[tab],next:null});sideFn.adv=null;
   ({story,formula:formulas,ex:examples,prac:practice})[tab](c,$('#pane'));
+  rside();
 }
 const yg=list=>list&&list.length?`<div class="yg">${list.map(([a,b])=>`<div><b>${tx(a)}</b>${tx(b)}</div>`).join('')}</div>`:'';
 
 function story(c,el){
   let n=c.story.findIndex((_,i)=>!S.done[c.id+'-s'+i]);if(n<0)n=c.story.length-1;
-  const draw=()=>{el.innerHTML=c.story.slice(0,n+1).map((sc,i)=>`<div class="box scene"><div class="k num">${i+1}</div><div><h3>${tx(sc.h)}</h3>${tx(sc.body)}${yg(sc.yougo)}${sc.lab?`<div class="labwrap" data-lab="${sc.lab}"></div>`:''}</div></div>`).join('')+
-    `<div class="row" style="justify-content:center;margin-top:8px">${n<c.story.length-1?`<button class="nextbtn" id="nx">わかった！次へ（${n+1}/${c.story.length}）</button>`:`<button class="nextbtn" id="nx">${S.done[c.id+'-s'+n]?'ストーリー読了！公式まとめへ →':'読み終わった！'}</button>`}</div>`;
+  const draw=()=>{el.innerHTML=c.story.slice(0,n+1).map((sc,i)=>`<div class="panel scene"><div class="k num">${i+1}</div><div><h3>${tx(sc.h)}</h3>${tx(sc.body)}${yg(sc.yougo)}${sc.lab?`<div class="labwrap" data-lab="${sc.lab}"></div>`:''}</div></div>`).join('')+
+    `<div class="row" style="justify-content:flex-end">${n<c.story.length-1?`<button class="btn" id="nx">わかった！次へ（${n+1}/${c.story.length}） ${ICON.arr}</button>`:`<button class="btn" id="nx">${S.done[c.id+'-s'+n]?'ストーリー読了！公式まとめへ':'読み終わった！'} ${ICON.arr}</button>`}</div>`;
     math(el);el.querySelectorAll('.labwrap').forEach(w=>window.LABS?.[w.dataset.lab]?.(w,math));
     $('#nx').onclick=()=>{gain(c.id+'-s'+n,5,'ストーリー');if(n<c.story.length-1){n++;draw();el.querySelectorAll('.scene')[n]?.scrollIntoView({behavior:'smooth',block:'start'})}else{if(chStat(c).sd===c.story.length&&!S.done[c.id+'-starS']){S.done[c.id+'-starS']=1;save();boom(innerWidth/2,innerHeight*.7);toast('★ ストーリー制覇！')}tab='formula';chapter(c);scrollTo({top:0})}};
   };draw();
 }
 function formulas(c,el){
   let hide=false;
-  const draw=()=>{el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><p style="margin:0;color:var(--mute)">テスト前はこれだけ見返せばOKなまとめ。「暗記モード」で式を隠して、言えるか試そう。</p><button class="nextbtn alt" id="hd">${hide?'暗記モードをやめる':'暗記モード'}</button></div>`+
-    c.formulas.map((g,gi)=>`<h2 style="margin-top:${gi?24:0}px">${g.group}</h2><div class="fgrid">${g.items.map((f,i)=>`<div class="fcard"><div class="fn">${f.name}</div><div class="fm">$$${f.tex}$$${hide?`<button class="cover" data-k="${gi}-${i}">タップで表示</button>`:''}</div><div class="mean">${tx(f.mean)}</div>${yg(f.yougo)}</div>`).join('')}</div>`).join('');
+  const draw=()=>{el.innerHTML=`<div class="panel sb" style="padding-block:14px"><p style="margin:0;color:var(--ink2);font-size:14px;flex:1 1 240px">テスト前はこれだけ見返せばOKなまとめ。「暗記モード」で式を隠して、言えるか試そう。</p><button class="btn ghost" id="hd">${hide?'暗記モードをやめる':'暗記モード'}</button></div>`+
+    c.formulas.map(g=>`<h2 class="termh">${g.group}</h2><div class="fgrid">${g.items.map((f,i)=>`<div class="fcard"><div class="fn">${f.name}</div><div class="fm">$$${f.tex}$$${hide?`<button class="cover">タップで表示</button>`:''}</div><div class="mean">${tx(f.mean)}</div>${yg(f.yougo)}</div>`).join('')}</div>`).join('');
     math(el);$('#hd').onclick=()=>{hide=!hide;draw()};el.querySelectorAll('.cover').forEach(b=>b.onclick=()=>b.remove());};draw();
 }
-function examples(c,el,openId){
-  const list=()=>`<div class="exlist">${c.examples.map(e=>`<button class="exbtn ${S.done[c.id+'-e'+e.id]?'done':''}" data-e="${e.id}"><span class="ck">${S.done[c.id+'-e'+e.id]?'✓':''}</span><span><b>${e.title}</b><small>${e.src||''}</small></span></button>`).join('')}</div>`;
-  el.innerHTML=`<p style="color:var(--mute);margin-top:0">授業資料の例題とレポート問題を、1行ずつ理由つきで解いていくよ。「次の1行」を押す前に、次に何をするか自分で予想してみて。</p>`+list()+'<div id="exv"></div>';
-  el.querySelectorAll('.exbtn').forEach(b=>b.onclick=()=>open(b.dataset.e));
-  function open(id){const e=c.examples.find(x=>x.id===id);let k=0;const v=$('#exv');
-    const draw=()=>{v.innerHTML=`<div class="box" id="exbox"><h2>${e.title}</h2><p>${e.q}</p>${yg(e.yougo)}${e.steps.slice(0,k).map(s=>`<div class="step">${s.why?`<div class="why">${tx(s.why)}</div>`:''}${s.m?`$$${s.m}$$`:''}${s.t?`<p>${tx(s.t)}</p>`:''}</div>`).join('')}
-      ${k<e.steps.length?`<div class="row" style="margin-top:12px"><button class="nextbtn" id="st">次の1行 ▶ （${k}/${e.steps.length}）</button><button class="nextbtn alt" id="all">全部見る</button></div>`:
+function examples(c,el){
+  let cur=null;
+  const list=()=>`<div class="panel"><h2 style="margin-bottom:4px">例題・レポート問題</h2><p class="lead" style="margin:0 0 14px!important">授業資料の例題を、1行ずつ理由つきで解いていくよ。</p><div class="exlist">${c.examples.map(e=>{const d=S.done[c.id+'-e'+e.id];return `<button class="exbtn ${d?'done':''} ${cur===e.id?'cur':''}" data-e="${e.id}"><span class="ck">${d?'✓':''}</span><span><b>${e.title}</b><small>${e.src||''}</small></span></button>`}).join('')}</div></div>`;
+  el.innerHTML=`<div id="exl">${list()}</div><div id="exv"></div>`;
+  const bind=()=>el.querySelectorAll('.exbtn').forEach(b=>b.onclick=()=>open(b.dataset.e));bind();
+  function open(id){cur=id;$('#exl').innerHTML=list();bind();const e=c.examples.find(x=>x.id===id);let k=0;const v=$('#exv');
+    const draw=()=>{v.innerHTML=`<div class="panel" id="exbox"><div class="tags"><span class="tag">${esc(short(c))}</span>${e.src?`<span class="tag">${e.src}</span>`:''}<span class="tag xpt">+15 XP</span></div><h2>${e.title}</h2><div class="ex-q">${e.q}</div>${yg(e.yougo)}${e.steps.slice(0,k).map(s=>`<div class="step">${s.why?`<div class="why">${tx(s.why)}</div>`:''}${s.m?`$$${s.m}$$`:''}${s.t?`<p>${tx(s.t)}</p>`:''}</div>`).join('')}
+      ${k<e.steps.length?`<div class="qno" style="margin:18px 0 12px"><b class="num" style="font-size:13px;color:var(--mute)">${k} / ${e.steps.length} 行</b><div class="pbar"><i style="width:${100*k/e.steps.length}%"></i></div></div><div class="qact"><button class="btn ghost" id="all">全部見る</button><button class="btn" id="st">次の1行 ${ICON.arr}</button></div>`:
       `<div class="final"><h3>テストではここまで書ければOK</h3>${e.final.map(f=>f.startsWith('$')||f.startsWith('<')?f:`$$${f}$$`).join('')}</div><div class="trap"><b>一番つまずきやすいポイント：</b>${tx(e.trap)}</div>`}</div>`;
-      math(v);const st=$('#st');if(st){st.onclick=()=>{k++;draw();const ss=v.querySelectorAll('.step');ss[ss.length-1]?.scrollIntoView({behavior:'smooth',block:'center'})};$('#all').onclick=()=>{k=e.steps.length;draw()}}else{if(gain(c.id+'-e'+e.id,15,'例題クリア')){const b=el.querySelector(`.exbtn[data-e="${id}"]`);b?.classList.add('done');b&&(b.querySelector('.ck').textContent='✓');const r=$('#exbox').getBoundingClientRect();boom(r.left+r.width/2,Math.min(innerHeight-80,r.bottom-60))}}};
+      math(v);const st=$('#st');if(st){st.onclick=()=>{k++;draw();const ss=v.querySelectorAll('.step');ss[ss.length-1]?.scrollIntoView({behavior:'smooth',block:'center'})};$('#all').onclick=()=>{k=e.steps.length;draw()}}else{if(gain(c.id+'-e'+e.id,15,'例題クリア')){$('#exl').innerHTML=list();bind();const r=$('#exbox').getBoundingClientRect();boom(r.left+r.width/2,Math.min(innerHeight-80,r.bottom-60))}}};
     draw();v.scrollIntoView({behavior:'smooth',block:'start'});}
 }
 function order(seed,n){let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))%2147483647;h=h||7;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=h*16807%2147483647;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const MISS={};
+const chHTML=ch=>ch.includes('$')||(!/[\\^_{]/.test(ch)&&/[ぁ-んァ-ヶ一-龯（]/.test(ch))?ch:'$\\displaystyle '+ch+'$';
 function practice(c,el){
-  el.innerHTML=`<div class="qhead"><p style="margin:0;color:var(--mute)">資料の問題の数字を変えたテスト型の問題。1回目で正解すると +20 XP、連続正解でコンボボーナス！</p><span class="combo" id="cb">${S.combo>1?S.combo+' COMBO':''}</span></div>`+
-  c.practice.map((p,i)=>{const k=c.id+'-p'+i,st=S.ans[k];const ord=order(c.id+i,p.choices.length);return `<div class="box" id="q${i}"><div class="qhead"><h3 style="margin:0">Q${i+1}${p.tag?` <small style="color:var(--mute);font-weight:500;font-size:13px">${p.tag}</small>`:''}</h3>${st===1?'<span class="res ok">◎ 1回目で正解</span>':st===2?'<span class="res" style="color:var(--mute)">△ 2回目以降で正解</span>':''}</div><p>${p.q}</p>
-  <div class="choices">${ord.map(j=>{const ch=p.choices[j];return `<button class="ch" data-i="${i}" data-j="${j}">${ch.includes('$')||(!/[\\^_{]/.test(ch)&&/[ぁ-んァ-ヶ一-龯（]/.test(ch))?ch:'$\\displaystyle '+ch+'$'}</button>`}).join('')}</div><div class="fb"></div></div>`}).join('');
-  math(el);
-  el.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=+b.dataset.j,p=c.practice[i],k=c.id+'-p'+i,box=$('#q'+i),fb=box.querySelector('.fb');
-    if(j===p.ans){box.querySelectorAll('.ch').forEach(x=>{x.disabled=true});b.classList.add('ok');const first=!box.dataset.miss&&S.ans[k]==null;
-      if(first){S.ans[k]=1;S.combo++;const bonus=S.combo>=3?10:0;gain(null,20+bonus,S.combo>=3?S.combo+'コンボ！':'正解！');const r=b.getBoundingClientRect();boom(r.left+r.width/2,r.top+r.height/2)}else{if(S.ans[k]==null)S.ans[k]=2;save();toast('正解！')}
-      $('#cb').textContent=S.combo>1?S.combo+' COMBO':'';
-      fb.innerHTML=`<div class="res ok">正解！ 解説を確認しよう</div>${p.steps.map(s=>`<div class="step">${s.why?`<div class="why">${tx(s.why)}</div>`:''}${s.m?`$$${s.m}$$`:''}${s.t?`<p>${tx(s.t)}</p>`:''}</div>`).join('')}${p.trap?`<div class="trap"><b>つまずきポイント：</b>${tx(p.trap)}</div>`:''}`;math(fb);
-    }else{b.classList.add('ng');b.disabled=true;box.dataset.miss=1;if(S.ans[k]==null){S.combo=0;$('#cb').textContent=''}save();fb.innerHTML=`<div class="res ng">おしい！${p.hint?' ヒント：'+tx(p.hint):' もう一回考えてみよう'}</div>`;math(fb)}
-  });
+  const N=c.practice.length;if(!N){el.innerHTML='<div class="panel">この章の練習問題はまだないよ。</div>';return}
+  if(!S.qi)S.qi={};let i=Math.min(S.qi[c.id]||0,N-1),sel=null,hint=false,msg='';
+  const draw=()=>{
+    const p=c.practice[i],k=c.id+'-p'+i,st=S.ans[k],solved=st!=null,wrong=MISS[k]||(MISS[k]=new Set()),ord=order(c.id+i,p.choices.length);
+    el.innerHTML=`<div class="panel"><div class="tags"><span class="tag">${esc(short(c))} / ${esc(c.title)}</span>${p.tag?`<span class="dot">•</span><span class="tag">${p.tag}</span>`:''}<span class="tag xpt">+20 XP</span>${S.combo>1?`<span class="combo">🔥 ${S.combo} COMBO</span>`:''}</div>
+    <div class="qno"><b>第 <span class="num">${i+1} / ${N}</span> 問</b><div class="pbar"><i style="width:${100*(i+1)/N}%"></i></div></div>
+    <div class="qtext"><b>【問題】</b>${p.q}</div>
+    <div class="opts">${ord.map((j,pos)=>{const cls=solved?(j===p.ans?'ok':''):(wrong.has(j)?'ng':sel===j?'sel':'');return `<button class="opt ${cls}" data-j="${j}" ${solved||wrong.has(j)?'disabled':''}><span class="rad"></span><span class="ol">${'ABCDEFGH'[pos]}.</span><span class="oc">${chHTML(p.choices[j])}</span></button>`}).join('')}</div>
+    ${hint&&!solved?`<div class="callout h">${p.hint?tx(p.hint):'右の「重要公式の確認」と、この章の公式まとめを見直してみよう。'}</div>`:''}
+    ${msg?`<div class="res ng">${msg}</div>`:''}
+    ${solved?`<div class="res ok">${st===1?'◎ 正解！（1回目で正解）':'○ 正解！'} 解説を確認しよう</div>${p.steps.map(s=>`<div class="step">${s.why?`<div class="why">${tx(s.why)}</div>`:''}${s.m?`$$${s.m}$$`:''}${s.t?`<p>${tx(s.t)}</p>`:''}</div>`).join('')}${p.trap?`<div class="trap"><b>つまずきポイント：</b>${tx(p.trap)}</div>`:''}`:''}
+    <div class="qact">${solved?`<button class="btn ghost" id="qprev" ${i?'':'disabled'}>${ICON.back} 前の問題</button><button class="btn" id="qnext">${i<N-1?'次の問題':'最初の問題へ'} ${ICON.arr}</button>`:`<button class="btn ghost" id="qhint">${ICON.bulb} ヒントを見る</button><button class="btn" id="qsub" ${sel==null?'disabled':''}>解答を送信する ${ICON.arr}</button>`}</div>
+    <div class="qdots" aria-label="問題一覧">${c.practice.map((_,x)=>{const a=S.ans[c.id+'-p'+x];return `<button class="${a===1?'ok':a===2?'mid':''} ${x===i?'cur':''} num" data-x="${x}" aria-label="第${x+1}問">${x+1}</button>`}).join('')}</div></div>`;
+    math(el);
+    const mv=x=>{i=(x+N)%N;S.qi[c.id]=i;save();sel=null;hint=false;msg='';draw();rside();el.scrollIntoView({behavior:'smooth',block:'start'})};
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel=+b.dataset.j;msg='';el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));$('#qsub').disabled=false});
+    el.querySelectorAll('.qdots button').forEach(b=>b.onclick=()=>mv(+b.dataset.x));
+    const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+    on('qprev',()=>mv(i-1));on('qnext',()=>mv(i+1));on('qhint',()=>{hint=true;draw()});
+    on('qsub',()=>{if(sel==null)return;const b=el.querySelector(`.opt[data-j="${sel}"]`),r=b.getBoundingClientRect();
+      if(sel===p.ans){const first=!wrong.size&&S.ans[k]==null;answered(k,first);
+        if(first){S.ans[k]=1;S.combo=(S.combo||0)+1;gain(null,20+(S.combo>=3?10:0),S.combo>=3?S.combo+'コンボ！':'正解！');boom(r.left+r.width/2,r.top+r.height/2)}else{if(S.ans[k]==null)S.ans[k]=2;save();toast('正解！')}
+        sideFn.adv=p.trap?'<b>この問題のつまずきポイント：</b>'+p.trap:null;msg='';
+      }else{wrong.add(sel);answered(k,false);if(S.ans[k]==null)S.combo=0;save();msg='おしい！ もう一回考えてみよう。'+(hint?'':' 迷ったら「ヒントを見る」を押してね。')}
+      sel=null;draw();hud();rside();sideFn.adv=null});
+  };draw();
 }
 // ===== 単語対策 =====
 const WV={view:'card',rev:false,cats:[],shuf:false,yet:false,hide:false,q:''};
@@ -326,11 +475,9 @@ function wdeal(){const L=wpool();wdeck=L.map((_,i)=>i);if(WV.shuf){for(let i=wde
 function words(){
   const all=window.WORDS,known=all.filter(w=>S.wk[wid(w)]).length;
   const cnt=id=>all.filter(w=>w[0]===id).length;
-  $('#app').innerHTML=`<div class="wrap chead"><button class="back" onclick="go('home')">← マップに戻る</button><div class="row" style="justify-content:space-between"><div><span class="no" style="color:var(--pri);font-weight:800;font-size:13px">VOCAB</span><h1 style="font-size:clamp(26px,5vw,38px)">単語対策</h1></div><span class="wtag k" style="font-size:14px;padding:4px 12px">覚えた ${known} / ${all.length}</span></div><p>「〜とは何か説明せよ」系の用語問題対策。授業資料に出てきた言葉を分野ごとにまとめたよ。上の段が<b>テストで書く答え</b>、黄色い段が<b>かみくだいた意味</b>。</p></div>
-  <nav class="tabs"><div class="wrap">${[['card','フラッシュカード'],['quiz','4択クイズ'],['list','単語一覧']].map(([k,l])=>`<button data-v="${k}" class="${WV.view===k?'on':''}">${l}</button>`).join('')}</div></nav>
-  <div class="wrap pane"><div class="chips" id="wchips"><button class="chip ${WV.cats.length?'':'on'}" data-c="">すべて<small>${all.length}</small></button>${window.WCAT.map(c=>`<button class="chip ${WV.cats.includes(c.id)?'on':''}" data-c="${c.id}">${c.t}<small>${cnt(c.id)}</small></button>`).join('')}</div>
+  page(phead('単語帳','単語帳','「〜とは何か説明せよ」系の用語問題対策。授業資料に出てきた言葉を分野ごとにまとめたよ。上の段が<b>テストで書く答え</b>、黄色い段が<b>かみくだいた意味</b>。',`<span class="tag xpt num">覚えた ${known} / ${all.length}</span>`,`<nav class="seg tabs">${[['card','フラッシュカード'],['quiz','4択クイズ'],['list','単語一覧']].map(([k,l])=>`<button data-v="${k}" class="${WV.view===k?'on':''}">${l}</button>`).join('')}</nav>`)+`<div class="panel" style="padding-block:16px"><div class="chips" id="wchips"><button class="chip ${WV.cats.length?'':'on'}" data-c="">すべて<small>${all.length}</small></button>${window.WCAT.map(c=>`<button class="chip ${WV.cats.includes(c.id)?'on':''}" data-c="${c.id}">${c.t}<small>${cnt(c.id)}</small></button>`).join('')}</div>
   <div class="tool">${WV.view!=='list'?`<button class="tbtn on" id="wrev">${WV.rev?'意味 → 単語':'単語 → 意味'}　⇄ 反転</button><button class="tbtn ${WV.shuf?'on':''}" id="wshuf">🔀 シャッフル${WV.shuf?'中（押すと混ぜ直す）':''}</button>${WV.shuf?'<button class="tbtn" id="wunshuf">順番どおりに戻す</button>':''}<button class="tbtn ${WV.yet?'on':''}" id="wyet">まだの単語だけ</button>`:`<input class="wsrch" id="wsrch" type="search" placeholder="単語や意味で検索" value="${esc(WV.q)}"><button class="tbtn ${WV.hide?'on':''}" id="whide">${WV.hide?'意味を隠し中（タップで表示）':'意味を隠す'}</button>`}</div>
-  <div id="wbody"></div></div>`;
+  </div><div id="wbody"></div>`,()=>sideHTML({advice:'カードは「単語→意味」で慣れたら「⇄ 反転」で意味から単語を言えるか試そう。「まだの単語だけ」で苦手を集中的に回せるよ。'}));
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{WV.view=b.dataset.v;wsave();wdeal();words()});
   document.querySelectorAll('#wchips .chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(!c)WV.cats=[];else{WV.cats=WV.cats.includes(c)?WV.cats.filter(x=>x!==c):[...WV.cats,c];if(WV.cats.length===window.WCAT.length)WV.cats=[]}wsave();wdeal();words()});
   const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
@@ -377,7 +524,7 @@ function wquiz(el){
   math(el);
   el.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(wq.done)return;const x=wq.ch[+b.dataset.i];
     if(x===w){wq.done=true;b.classList.add('ok');el.querySelectorAll('.ch').forEach(e=>e.disabled=true);
-      if(!wq.miss){S.combo++;gain(null,S.combo>=3?6:4,S.combo>=3?S.combo+'コンボ！':'正解！');const r=b.getBoundingClientRect();boom(r.left+r.width/2,r.top+r.height/2)}else toast('正解！');
+      answered("w-"+wid(w),!wq.miss);if(!wq.miss){S.combo++;gain(null,S.combo>=3?6:4,S.combo>=3?S.combo+'コンボ！':'正解！');const r=b.getBoundingClientRect();boom(r.left+r.width/2,r.top+r.height/2)}else toast('正解！');
       $('#wfb').innerHTML=`${WV.rev?`<div class="mid" style="margin:8px 0">${wtx(w[3])}</div>`:''}<div class="easy">${wtx(w[4])}</div><div class="row" style="margin-top:12px"><button class="nextbtn" id="wqn">次の問題 →</button></div>`;math($('#wfb'));$('#wqn').onclick=()=>{wi++;wquiz(el)}}
     else{wq.miss=true;S.combo=0;save();b.classList.add('ng');b.disabled=true;if(!WV.rev){$('#wfb').innerHTML=`<div class="res ng">ざんねん！ それは「${esc(x[1])}」の意味。</div>`}else{$('#wfb').innerHTML=`<div class="res ng">ざんねん！「${esc(x[1])}」は：${wtx(x[3])}</div>`;math($('#wfb'))}}
   });
@@ -393,11 +540,9 @@ function wlist(el){
 const FV={ch:'',q:'',hide:false};
 function fall(){
   const L=window.CH,cnt=c=>c.formulas.reduce((m,g)=>m+g.items.length,0),tot=L.reduce((n,c)=>n+cnt(c),0);
-  const short=c=>c.term==='前期'?'前期'+c.no+'回':'STAGE '+c.no;
-  $('#app').innerHTML=`<div class="wrap chead"><button class="back" onclick="go('home')">← マップに戻る</button><div class="row" style="justify-content:space-between"><div><span class="no" style="color:var(--pri);font-weight:800;font-size:13px">FORMULAS</span><h1 style="font-size:clamp(26px,5vw,38px)">公式一覧</h1></div><span class="wtag k num" style="font-size:14px;padding:4px 12px">全 ${tot} 個</span></div><p>全ステージの「公式まとめ」を1ページに集めたよ。各公式の下の灰色の文が<b>その式が言ってること</b>。テスト直前はここを上から眺めるだけでもOK。「暗記モード」で式を隠して、言えるか試そう。</p></div>
-  <div class="wrap pane"><div class="chips" id="fchips"><button class="chip ${FV.ch?'':'on'}" data-c="">すべて<small>${tot}</small></button>${L.map(c=>`<button class="chip ${FV.ch===c.id?'on':''}" data-c="${c.id}">${short(c)}<small>${cnt(c)}</small></button>`).join('')}</div>
+    page(phead('公式集','公式集',`全ステージの「公式まとめ」を1ページに集めたよ。各公式の下の灰色の文が<b>その式が言ってること</b>。テスト直前はここを上から眺めるだけでもOK。「暗記モード」で式を隠して、言えるか試そう。`,`<span class="tag pri num">全 ${tot} 個</span>`)+`<div class="panel" style="padding-block:16px"><div class="chips" id="fchips"><button class="chip ${FV.ch?'':'on'}" data-c="">すべて<small>${tot}</small></button>${L.map(c=>`<button class="chip ${FV.ch===c.id?'on':''}" data-c="${c.id}">${short(c)}<small>${cnt(c)}</small></button>`).join('')}</div>
   <div class="tool"><input class="wsrch" id="fsrch" type="search" placeholder="名前や意味で検索（例：ROC、畳み込み、cos）" value="${esc(FV.q)}"><button class="tbtn ${FV.hide?'on':''}" id="fhide">${FV.hide?'暗記モード中（式をタップで表示）':'暗記モード'}</button></div>
-  <div id="fbody"></div></div>`;
+  </div><div id="fbody" class="mainc"></div>`,()=>sideHTML({advice:'各公式の下の文が<b>その式が言ってること</b>。テスト直前は上から眺めるだけでもOK。暗記モードで式を隠して、名前から式を書けるか試そう。'}));
   const body=()=>{const q=FV.q.trim().toLowerCase();let n=0;
     const hit=(c,g,f)=>!q||[f.name,f.mean,f.tex,g.group,c.title].some(x=>x&&String(x).toLowerCase().includes(q));
     const html=L.filter(c=>!FV.ch||c.id===FV.ch).map(c=>{const gs=c.formulas.map(g=>[g,g.items.filter(f=>hit(c,g,f))]).filter(x=>x[1].length);if(!gs.length)return '';
@@ -410,8 +555,12 @@ function fall(){
   $('#fhide').onclick=()=>{FV.hide=!FV.hide;fall()};
   const si=$('#fsrch');si.oninput=()=>{FV.q=si.value;body()};
 }
-function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(h==='formulas'){route.last=h;fall()}else if(c){if(route.last!==h)tab='story';route.last=h;chapter(c)}else{route.last='';home()}scrollTo({top:0});}
+function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();
+  if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(h==='formulas'){route.last=h;fall()}else if(h==='drill'){route.last=h;drill()}else if(c){if(route.last!==h||route.nextTab)tab=route.nextTab||'story';route.nextTab=null;route.last=h;chapter(c)}else{route.last='';home()}
+  const sec=h==='words'||h==='formulas'?h:(h==='drill'||c)?'drill':'home';document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===sec));
+  hud();scrollTo({top:0});}
+document.querySelectorAll('#gnav button').forEach(b=>b.onclick=()=>go(b.dataset.n));
 const start=()=>{window.CH.sort((a,b)=>a.no-b.no);hud();route();addEventListener('hashchange',route)};
-if(document.fonts?.ready)document.fonts.ready.then(()=>{});start();
+start();
 }
 </script>
