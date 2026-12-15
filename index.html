@@ -611,14 +611,15 @@ function wlist(el){
   el.querySelectorAll('.m.hid').forEach(m=>m.onclick=()=>{m.classList.remove('hid');m.nextElementSibling.hidden=false});
 }
 const FV={ch:'',q:'',hide:false};
+const isPair=(g,f)=>(/変換対|例題で出た結果/.test(g.group)||/変換対/.test(f.name))&&!/計算量/.test(f.name);
 function fall(){
   const L=window.CH,cnt=c=>c.formulas.reduce((m,g)=>m+g.items.length,0),tot=L.reduce((n,c)=>n+cnt(c),0);
-    page(phead('公式集','公式集',`全ステージの「公式まとめ」を1ページに集めたよ。各公式の下の灰色の文が<b>その式が言ってること</b>。テスト直前はここを上から眺めるだけでもOK。「暗記モード」で式を隠して、言えるか試そう。`,`<span class="tag pri num">全 ${tot} 個</span>`)+`<div class="panel" style="padding-block:16px"><div class="chips" id="fchips"><button class="chip ${FV.ch?'':'on'}" data-c="">すべて<small>${tot}</small></button>${L.map(c=>`<button class="chip ${FV.ch===c.id?'on':''}" data-c="${c.id}">${short(c)}<small>${cnt(c)}</small></button>`).join('')}</div>
+    page(phead('公式集','公式集',`全ステージの「公式まとめ」を1ページに集めたよ。各公式の下の灰色の文が<b>その式が言ってること</b>。テスト直前はここを上から眺めるだけでもOK。「暗記モード」で式を隠して、言えるか試そう。`,`<span class="tag pri num">全 ${tot} 個</span>`)+`<div class="panel" style="padding-block:16px"><div class="chips" id="fchips"><button class="chip ${FV.ch?'':'on'}" data-c="">すべて<small>${tot}</small></button>${L.map(c=>`<button class="chip ${FV.ch===c.id?'on':''}" data-c="${c.id}">${short(c)}<small>${cnt(c)}</small></button>`).join('')}<button class="chip ${FV.ch==='pair'?'on':''}" data-c="pair">↔ 変換対<small>${L.reduce((n,c)=>n+c.formulas.reduce((m,g)=>m+g.items.filter(f=>isPair(g,f)).length,0),0)}</small></button></div>
   <div class="tool"><input class="wsrch" id="fsrch" type="search" placeholder="名前や意味で検索（例：ROC、畳み込み、cos）" value="${esc(FV.q)}"><button class="tbtn ${FV.hide?'on':''}" id="fhide">${FV.hide?'暗記モード中（式をタップで表示）':'暗記モード'}</button></div>
   </div><div id="fbody" class="mainc"></div>`,()=>sideHTML({advice:'各公式の下の文が<b>その式が言ってること</b>。テスト直前は上から眺めるだけでもOK。暗記モードで式を隠して、名前から式を書けるか試そう。'}));
   const body=()=>{const q=FV.q.trim().toLowerCase();let n=0;
-    const hit=(c,g,f)=>!q||[f.name,f.mean,f.tex,g.group,c.title].some(x=>x&&String(x).toLowerCase().includes(q));
-    const html=L.filter(c=>!FV.ch||c.id===FV.ch).map(c=>{const gs=c.formulas.map(g=>[g,g.items.filter(f=>hit(c,g,f))]).filter(x=>x[1].length);if(!gs.length)return '';
+    const hit=(c,g,f)=>(FV.ch!=='pair'||isPair(g,f))&&(!q||[f.name,f.mean,f.tex,g.group,c.title].some(x=>x&&String(x).toLowerCase().includes(q)));
+    const html=L.filter(c=>!FV.ch||FV.ch==='pair'||c.id===FV.ch).map(c=>{const gs=c.formulas.map(g=>[g,g.items.filter(f=>hit(c,g,f))]).filter(x=>x[1].length);if(!gs.length)return '';
       return `<div class="fsec"><span class="no">${c.label||'STAGE '+c.no}</span><h2>${esc(c.title)}</h2><button class="to" onclick="go('${c.id}')">この章へ →</button></div>`+
       gs.map(([g,it])=>`<h3 class="fgh">${g.group}</h3><div class="fgrid">${it.map(f=>{n++;return `<div class="fcard"><div class="fn">${f.name}</div><div class="fm">$$${f.tex}$$${FV.hide?'<button class="cover">タップで表示</button>':''}</div><div class="mean">${tx(f.mean)}</div>${yg(f.yougo)}</div>`}).join('')}</div>`).join('')}).join('');
     const el=$('#fbody');el.innerHTML=n?html:`<div class="box" style="text-align:center"><h3>「${esc(FV.q)}」に当てはまる公式はなかったよ</h3><p>言葉を短くするか、章の絞り込みを「すべて」にしてみて。</p></div>`;
