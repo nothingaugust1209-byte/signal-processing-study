@@ -270,6 +270,13 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 .ch[disabled]{cursor:default}
 @media(max-width:520px){.wnav{grid-template-columns:1fr 1fr}.wnav .nav{order:2}}
 
+.exrow{display:flex;gap:8px;align-items:stretch}
+.exrow .exbtn{flex:1}
+.favb{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line2);background:var(--card);border-radius:8px;min-width:44px;min-height:40px;padding:0 10px;font-size:18px;line-height:1;color:var(--mute);flex:none;white-space:nowrap}
+.favb span{font-size:13px;font-weight:500}
+.favb:hover{border-color:var(--xp)}
+.favb.on{color:#d48806;border-color:var(--xp);background:var(--why)}
+.qdots button.fav{box-shadow:inset 0 -3px 0 var(--xp)}
 /* ===== effects ===== */
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px;z-index:50;animation:pop .3s ease;white-space:nowrap;box-shadow:0 8px 24px -8px rgba(0,0,0,.3)}
 .boom{position:fixed;width:8px;height:8px;border-radius:2px;z-index:60;pointer-events:none;animation:fly .9s ease-out forwards}
@@ -329,6 +336,8 @@ const gain=(key,n,why)=>{if(key&&S.done[key])return false;if(key)S.done[key]=1;t
 const chStat=c=>{const st=c.story.length,sd=c.story.filter((_,i)=>S.done[c.id+'-s'+i]).length;const ed=c.examples.filter(e=>S.done[c.id+'-e'+e.id]).length;const pr=c.practice.length,pc=c.practice.filter((_,i)=>S.ans[c.id+'-p'+i]===1).length,pa=c.practice.filter((_,i)=>S.ans[c.id+'-p'+i]!=null).length;let stars=0;if(st&&sd===st)stars++;if(c.examples.length&&ed===c.examples.length)stars++;if(pr&&pc/pr>=.8)stars++;const tot=st+c.examples.length+pr;return{stars,pct:tot?Math.round(100*(sd+ed+pc)/tot):0,sd,ed,pc,pa}};
 const starH=n=>'<span class="stars">'+[0,1,2].map(i=>i<n?'★':'<span class="off">★</span>').join('')+'</span>';
 window.go=(h)=>{location.hash=h==='home'?'':h;if(h==='home')route()};
+window.openEx=(id,e)=>{route.nextTab='ex';route.openEx=e;if(location.hash.slice(1)===id){tab='ex';route()}else go(id)};
+window.openPrac=(id,i)=>{if(!S.qi)S.qi={};S.qi[id]=i;save();goPrac(id)};
 window.goPrac=id=>{route.nextTab='prac';if(location.hash.slice(1)===id){tab='prac';route()}else go(id)};
 let tab='story';
 function daysLeft(){const now=new Date();const t=new Date(2026,11,18);const a=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((t-a)/864e5)}
@@ -388,7 +397,10 @@ function home(){
 }
 function drill(){
   const sec=tm=>{const L=window.CH.filter(c=>(c.term||'後期')===tm);return L.length?`<h2 class="termh">${tm==='後期'?'後期の範囲':'前期の範囲'}</h2>`+L.map(c=>{const t=chStat(c),N=c.practice.length;return `<button class="drow" onclick="goPrac('${c.id}')"><span><small>${c.label||'STAGE '+c.no}</small><b>${esc(c.title)}</b></span><span class="mt"><small class="num">1回目で正解 ${t.pc} / ${N}</small><div class="meter"><i style="width:${N?100*t.pc/N:0}%"></i></div></span><span class="go">演習する →</span></button>`}).join(''):''};
-  page(phead('道場演習','道場演習','授業資料の問題の数字を変えたテスト型の4択。1問ずつ選んで「解答を送信」。1回目で正解すると +20 XP、3連続からコンボボーナス。')+sec('後期')+sec('前期'));
+  const favs=Object.entries(S.fav||{}).sort((x,y)=>y[1]-x[1]).map(([k])=>{for(const c of window.CH){if(k.startsWith(c.id+'-e')){const e=c.examples.find(e=>c.id+'-e'+e.id===k);if(e)return {k,c,kind:'例題',t:e.title,go:`openEx('${c.id}','${e.id}')`}}if(k.startsWith(c.id+'-p')){const i=+k.slice(c.id.length+2);if(c.practice[i]&&k===c.id+'-p'+i)return {k,c,kind:'練習問題',t:'Q'+(i+1)+(c.practice[i].tag?'（'+c.practice[i].tag+'）':''),go:`openPrac('${c.id}',${i})`}}}return null}).filter(Boolean);
+  const favH=`<div class="panel"><div class="sb"><h2 style="margin:0">★ あとで復習</h2><span class="tag pri num">${favs.length} 問</span></div>${favs.length?`<div class="exlist" style="margin-top:12px">${favs.map(f=>`<div class="exrow"><button class="exbtn" onclick="${f.go}"><span class="ck" style="border-color:var(--xp);color:var(--xp)">★</span><span><b>${esc(f.t)}</b><small>${esc(short(f.c))}・${f.kind}</small></span></button>${favBtn(f.k)}</div>`).join('')}</div>`:'<p class="lead">例題や練習問題の ☆ を押すと、ここにまとまるよ。</p>'}</div>`;
+  page(phead('道場演習','道場演習','授業資料の問題の数字を変えたテスト型の4択。1問ずつ選んで「解答を送信」。1回目で正解すると +20 XP、3連続からコンボボーナス。')+favH+sec('後期')+sec('前期'));
+  bindFav($('.mainc'),()=>drill());
 }
 
 function chapter(c){
@@ -418,17 +430,27 @@ function formulas(c,el){
     c.formulas.map(g=>`<h2 class="termh">${g.group}</h2><div class="fgrid">${g.items.map((f,i)=>`<div class="fcard"><div class="fn">${f.name}</div><div class="fm">$$${f.tex}$$${hide?`<button class="cover">タップで表示</button>`:''}</div><div class="mean">${tx(f.mean)}</div>${yg(f.yougo)}</div>`).join('')}</div>`).join('');
     math(el);$('#hd').onclick=()=>{hide=!hide;draw()};el.querySelectorAll('.cover').forEach(b=>b.onclick=()=>b.remove());};draw();
 }
+const FAVK=(c,t,x)=>c.id+'-'+t+x;
+const isFav=k=>!!(S.fav&&S.fav[k]);
+const togFav=k=>{if(!S.fav)S.fav={};if(S.fav[k])delete S.fav[k];else S.fav[k]=Date.now();save();toast(S.fav[k]?'★ あとで復習に追加':'★ を外したよ');return !!S.fav[k]};
+const favBtn=(k,lab)=>`<button class="favb ${isFav(k)?'on':''}" data-fav="${k}" data-lab="${lab?1:''}" aria-pressed="${isFav(k)}" title="あとで復習">${isFav(k)?'★':'☆'}${lab?`<span>${isFav(k)?'復習リストに入ってる':'あとで復習'}</span>`:''}</button>`;
+const bindFav=(root,after)=>root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();togFav(b.dataset.fav);after()});
+let exOnlyFav=false;
 function examples(c,el){
-  let cur=null;
-  const list=()=>`<div class="panel"><h2 style="margin-bottom:4px">例題・レポート問題</h2><p class="lead" style="margin:0 0 14px!important">授業資料の例題を、1行ずつ理由つきで解いていくよ。</p><div class="exlist">${c.examples.map(e=>{const d=S.done[c.id+'-e'+e.id];return `<button class="exbtn ${d?'done':''} ${cur===e.id?'cur':''}" data-e="${e.id}"><span class="ck">${d?'✓':''}</span><span><b>${e.title}</b><small>${e.src||''}</small></span></button>`}).join('')}</div></div>`;
-  el.innerHTML=`<div id="exl">${list()}</div><div id="exv"></div>`;
-  const bind=()=>el.querySelectorAll('.exbtn').forEach(b=>b.onclick=()=>open(b.dataset.e));bind();
-  function open(id){cur=id;$('#exl').innerHTML=list();bind();const e=c.examples.find(x=>x.id===id);let k=0;const v=$('#exv');
-    const draw=()=>{v.innerHTML=`<div class="panel" id="exbox"><div class="tags"><span class="tag">${esc(short(c))}</span>${e.src?`<span class="tag">${e.src}</span>`:''}<span class="tag xpt">+15 XP</span></div><h2>${e.title}</h2><div class="ex-q">${e.q}</div>${yg(e.yougo)}${e.steps.slice(0,k).map(s=>`<div class="step">${s.why?`<div class="why">${tx(s.why)}</div>`:''}${s.m?`$$${s.m}$$`:''}${s.t?`<p>${tx(s.t)}</p>`:''}</div>`).join('')}
+  let cur=null,v=null,fk=null;
+  const list=()=>{const nf=c.examples.filter(e=>isFav(FAVK(c,'e',e.id))).length;const L=c.examples.filter(e=>!exOnlyFav||isFav(FAVK(c,'e',e.id)));return `<div class="panel"><div class="sb" style="margin-bottom:4px"><h2 style="margin:0">例題・レポート問題</h2><button class="tbtn ${exOnlyFav?'on':''}" id="exff">★ だけ表示（${nf}）</button></div><p class="lead" style="margin:0 0 14px!important">授業資料の例題を、1行ずつ理由つきで解いていくよ。あとでもう一回やりたい問題は ☆ を押して印をつけておこう。</p><div class="exlist">${L.length?L.map(e=>{const d=S.done[c.id+'-e'+e.id];return `<div class="exrow"><button class="exbtn ${d?'done':''} ${cur===e.id?'cur':''}" data-e="${e.id}"><span class="ck">${d?'✓':''}</span><span><b>${e.title}</b><small>${e.src||''}</small></span></button>${favBtn(FAVK(c,'e',e.id))}</div>`}).join(''):'<p class="foot" style="margin:0">★ をつけた例題はまだないよ。</p>'}</div></div>`};
+  // 星を押したら一覧と開いている例題の両方のボタンを更新
+  const refresh=()=>{relist();if(v&&fk){v.querySelectorAll('[data-fav]').forEach(b=>{b.outerHTML=favBtn(fk,!!b.dataset.lab)});bindFav(v,refresh)}};
+  const bind=()=>{el.querySelectorAll('.exbtn').forEach(b=>b.onclick=()=>open(b.dataset.e));const ff=$('#exff');if(ff)ff.onclick=()=>{exOnlyFav=!exOnlyFav;relist()};bindFav($('#exl'),refresh)};
+  const relist=()=>{$('#exl').innerHTML=list();bind()};
+  el.innerHTML=`<div id="exl"></div><div id="exv"></div>`;relist();
+  function open(id){cur=id;relist();const e=c.examples.find(x=>x.id===id);let k=0;v=$('#exv');fk=FAVK(c,'e',e.id);
+    const draw=()=>{v.innerHTML=`<div class="panel" id="exbox"><div class="sb" style="align-items:flex-start"><div class="tags"><span class="tag">${esc(short(c))}</span>${e.src?`<span class="tag">${e.src}</span>`:''}<span class="tag xpt">+15 XP</span></div>${favBtn(fk,true)}</div><h2>${e.title}</h2><div class="ex-q">${e.q}</div>${yg(e.yougo)}${e.steps.slice(0,k).map(s=>`<div class="step">${s.why?`<div class="why">${tx(s.why)}</div>`:''}${s.m?`$$${s.m}$$`:''}${s.t?`<p>${tx(s.t)}</p>`:''}</div>`).join('')}
       ${k<e.steps.length?`<div class="qno" style="margin:18px 0 12px"><b class="num" style="font-size:13px;color:var(--mute)">${k} / ${e.steps.length} 行</b><div class="pbar"><i style="width:${100*k/e.steps.length}%"></i></div></div><div class="qact"><button class="btn ghost" id="all">全部見る</button><button class="btn" id="st">次の1行 ${ICON.arr}</button></div>`:
-      `<div class="final"><h3>テストではここまで書ければOK</h3>${e.final.map(f=>f.startsWith('$')||f.startsWith('<')?f:`$$${f}$$`).join('')}</div><div class="trap"><b>一番つまずきやすいポイント：</b>${tx(e.trap)}</div>`}</div>`;
-      math(v);const st=$('#st');if(st){st.onclick=()=>{k++;draw();const ss=v.querySelectorAll('.step');ss[ss.length-1]?.scrollIntoView({behavior:'smooth',block:'center'})};$('#all').onclick=()=>{k=e.steps.length;draw()}}else{if(gain(c.id+'-e'+e.id,15,'例題クリア')){$('#exl').innerHTML=list();bind();const r=$('#exbox').getBoundingClientRect();boom(r.left+r.width/2,Math.min(innerHeight-80,r.bottom-60))}}};
+      `<div class="final"><h3>テストではここまで書ければOK</h3>${e.final.map(f=>f.startsWith('$')||f.startsWith('<')?f:`$$${f}$$`).join('')}</div><div class="trap"><b>一番つまずきやすいポイント：</b>${tx(e.trap)}</div><div class="row" style="margin-top:14px;justify-content:flex-end">${favBtn(fk,true)}</div>`}</div>`;
+      math(v);bindFav(v,refresh);const st=$('#st');if(st){st.onclick=()=>{k++;draw();const ss=v.querySelectorAll('.step');ss[ss.length-1]?.scrollIntoView({behavior:'smooth',block:'center'})};$('#all').onclick=()=>{k=e.steps.length;draw()}}else{if(gain(c.id+'-e'+e.id,15,'例題クリア')){relist();const r=$('#exbox').getBoundingClientRect();boom(r.left+r.width/2,Math.min(innerHeight-80,r.bottom-60))}}};
     draw();v.scrollIntoView({behavior:'smooth',block:'start'});}
+  if(route.openEx){const id=route.openEx;route.openEx=null;if(c.examples.some(x=>x.id===id))open(id)}
 }
 function order(seed,n){let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))%2147483647;h=h||7;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=h*16807%2147483647;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const MISS={};
@@ -438,7 +460,7 @@ function practice(c,el){
   if(!S.qi)S.qi={};let i=Math.min(S.qi[c.id]||0,N-1),sel=null,hint=false,msg='';
   const draw=()=>{
     const p=c.practice[i],k=c.id+'-p'+i,st=S.ans[k],solved=st!=null,wrong=MISS[k]||(MISS[k]=new Set()),ord=order(c.id+i,p.choices.length);
-    el.innerHTML=`<div class="panel"><div class="tags"><span class="tag">${esc(short(c))} / ${esc(c.title)}</span>${p.tag?`<span class="dot">•</span><span class="tag">${p.tag}</span>`:''}<span class="tag xpt">+20 XP</span>${S.combo>1?`<span class="combo">🔥 ${S.combo} COMBO</span>`:''}</div>
+    el.innerHTML=`<div class="panel"><div class="tags"><span class="tag">${esc(short(c))} / ${esc(c.title)}</span>${p.tag?`<span class="dot">•</span><span class="tag">${p.tag}</span>`:''}<span class="tag xpt">+20 XP</span>${S.combo>1?`<span class="combo">🔥 ${S.combo} COMBO</span>`:''}<span style="margin-left:auto">${favBtn(FAVK(c,'p',i),true)}</span></div>
     <div class="qno"><b>第 <span class="num">${i+1} / ${N}</span> 問</b><div class="pbar"><i style="width:${100*(i+1)/N}%"></i></div></div>
     <div class="qtext"><b>【問題】</b>${p.q}</div>
     <div class="opts">${ord.map((j,pos)=>{const cls=solved?(j===p.ans?'ok':''):(wrong.has(j)?'ng':sel===j?'sel':'');return `<button class="opt ${cls}" data-j="${j}" ${solved||wrong.has(j)?'disabled':''}><span class="rad"></span><span class="ol">${'ABCDEFGH'[pos]}.</span><span class="oc">${chHTML(p.choices[j])}</span></button>`}).join('')}</div>
@@ -446,11 +468,12 @@ function practice(c,el){
     ${msg?`<div class="res ng">${msg}</div>`:''}
     ${solved?`<div class="res ok">${st===1?'◎ 正解！（1回目で正解）':'○ 正解！'} 解説を確認しよう</div>${p.steps.map(s=>`<div class="step">${s.why?`<div class="why">${tx(s.why)}</div>`:''}${s.m?`$$${s.m}$$`:''}${s.t?`<p>${tx(s.t)}</p>`:''}</div>`).join('')}${p.trap?`<div class="trap"><b>つまずきポイント：</b>${tx(p.trap)}</div>`:''}`:''}
     <div class="qact">${solved?`<button class="btn ghost" id="qprev" ${i?'':'disabled'}>${ICON.back} 前の問題</button><button class="btn" id="qnext">${i<N-1?'次の問題':'最初の問題へ'} ${ICON.arr}</button>`:`<button class="btn ghost" id="qhint">${ICON.bulb} ヒントを見る</button><button class="btn" id="qsub" ${sel==null?'disabled':''}>解答を送信する ${ICON.arr}</button>`}</div>
-    <div class="qdots" aria-label="問題一覧">${c.practice.map((_,x)=>{const a=S.ans[c.id+'-p'+x];return `<button class="${a===1?'ok':a===2?'mid':''} ${x===i?'cur':''} num" data-x="${x}" aria-label="第${x+1}問">${x+1}</button>`}).join('')}</div></div>`;
+    <div class="qdots" aria-label="問題一覧">${c.practice.map((_,x)=>{const a=S.ans[c.id+'-p'+x];return `<button class="${a===1?'ok':a===2?'mid':''} ${x===i?'cur':''} ${isFav(FAVK(c,'p',x))?'fav':''} num" data-x="${x}" aria-label="第${x+1}問">${x+1}</button>`}).join('')}</div></div>`;
     math(el);
     const mv=x=>{i=(x+N)%N;S.qi[c.id]=i;save();sel=null;hint=false;msg='';draw();rside();el.scrollIntoView({behavior:'smooth',block:'start'})};
     el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel=+b.dataset.j;msg='';el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));$('#qsub').disabled=false});
     el.querySelectorAll('.qdots button').forEach(b=>b.onclick=()=>mv(+b.dataset.x));
+    bindFav(el,()=>draw());
     const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
     on('qprev',()=>mv(i-1));on('qnext',()=>mv(i+1));on('qhint',()=>{hint=true;draw()});
     on('qsub',()=>{if(sel==null)return;const b=el.querySelector(`.opt[data-j="${sel}"]`),r=b.getBoundingClientRect();
