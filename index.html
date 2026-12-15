@@ -312,6 +312,12 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 .ftrow .c small{color:var(--mute);font-size:12px}
 .ftrow .hint{grid-column:2/5;position:relative;font-size:13px;color:var(--ink2);background:var(--soft);border-radius:8px;padding:6px 10px}
 .ftrow .hidc{display:none}
+.ftrow.pr{grid-template-columns:26px minmax(0,1fr) minmax(0,1.5fr)}
+.ftrow.pr .hint{grid-column:2/4}
+.phd{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1.5fr);gap:12px;padding:8px 0;border-bottom:2px solid var(--line2);color:var(--mute)}
+.p3{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px 14px;align-items:center;overflow-x:auto}
+.p3>b{font-size:13px;color:var(--mute)}.p3 .h{font-size:13px;font-weight:600}
+@media(max-width:560px){.ftrow.pr,.phd{grid-template-columns:22px minmax(0,1fr)}.phd b:nth-of-type(2){display:none}.ftrow.pr .c:nth-of-type(2){grid-column:2}.ftrow.pr .hint{grid-column:1/3}.p3{grid-template-columns:64px repeat(3,minmax(110px,1fr));min-width:440px}}
 .ftrow .hint.hid{height:36px;min-height:0;overflow:hidden;padding:0}
 .ftrow .hid{min-height:40px}
 .ftrow .hid .hidc{display:grid;place-items:center;position:absolute;inset:0;border-radius:8px;background:var(--pri2);color:var(--pri);border:1px dashed var(--pri);font-weight:600;font-size:13px;width:100%}
@@ -332,7 +338,7 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 
 <header class="top"><div class="wrap hbar">
   <button class="brand" onclick="go('home')" aria-label="ダッシュボードへ"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17h4l3-9 5 17 4-13 3 7 2-2h7"/></svg><span><b>信号処理道場</b><small>SIGNAL PROCESSING DOJO</small></span></button>
-  <nav class="gnav" id="gnav"><button data-n="home">ダッシュボード</button><button data-n="drill">道場演習</button><button data-n="exam">模擬テスト</button><button data-n="formulas">公式集</button><button data-n="words">単語帳</button></nav>
+  <nav class="gnav" id="gnav"><button data-n="home">ダッシュボード</button><button data-n="drill">道場演習</button><button data-n="exam">模擬テスト</button><button data-n="formulas">公式集</button><button data-n="pairs">変換対</button><button data-n="words">単語帳</button></nav>
   <div class="lvcard"><span class="lvn num" id="lvb">Lv.1</span><span class="lvx"><small class="num" id="xpt">0 / 60 XP</small><span class="xpbar"><i id="xpi"></i></span></span><span class="badge" id="ttl">入門生</span></div>
 </div></header>
 <main id="app"><div class="wrap" style="padding-block:40px">読み込み中…</div></main>
@@ -703,7 +709,7 @@ function exam(){
    <p class="lead">定義式 5 ／ 例題 8 ／ レポート 2 ／ キーワード 5 を毎回ランダムに出題。例題とレポートは「授業資料そのまま」と「数字を変えたもの」が混ざるよ。</p>
    <div class="chips" style="margin:8px 0 14px">${Object.entries(MIX).map(([k,[,l]])=>`<button class="chip ${(S.mockMix||'half')===k?'on':''}" data-mix="${k}">${l}</button>`).join('')}</div>
    <div class="row"><button class="btn" onclick="newMock()">模擬テストを作る ${ICON.arr}</button>${m&&!m.fin?`<button class="btn ghost" onclick="go('mock')">第${m.no}回の続き（採点 ${sc.n}/${sc.all}）</button>`:m?`<button class="btn ghost" onclick="go('mock')">第${m.no}回を見直す</button>`:''}</div></div>
-  <div class="tiles"><button class="tile" onclick="go('ft31')"><span class="ic">表</span><span><b>表3.1 フーリエ変換例 暗記</b><small>14個のペアを一覧・カードで（覚えた ${known} / ${window.FT31.length}）</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button><button class="tile" onclick="go('w4')"><span class="ic">W₄</span><span><b>4点DFT 行列ドリル</b><small>W₄ の行列に数字を入れて X[k] を計算（正解 ${S.w4n||0} 問）</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button></div>
+  <div class="tiles"><button class="tile" onclick="go('pairs')"><span class="ic">↔</span><span><b>覚える変換対まとめ</b><small>フーリエ・ラプラス・z・DFT を1ページで一覧</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button><button class="tile" onclick="go('ft31')"><span class="ic">表</span><span><b>表3.1 フーリエ変換例 暗記</b><small>14個のペアを一覧・カードで（覚えた ${known} / ${window.FT31.length}）</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button><button class="tile" onclick="go('w4')"><span class="ic">W₄</span><span><b>4点DFT 行列ドリル</b><small>W₄ の行列に数字を入れて X[k] を計算（正解 ${S.w4n||0} 問）</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button></div>
   <div class="panel"><h2>これまでの模擬テスト</h2>${H.length?H.map(h=>`<div class="srow"><span>第${h.no}回 <small style="color:var(--mute)">${h.d}・${MIX[h.mix]?.[1]||''}</small></span><b class="num">${h.pct} 点</b></div>`).join(''):'<p class="lead" style="margin:0">まだないよ。上のボタンで1回目を作ってみよう。</p>'}</div>`,
   ()=>sideHTML({advice:'おすすめの順番：①表3.1を一覧で眺める → ②4点DFTドリルを3問 → ③模擬テスト（最初は「例題そのまま多め」、慣れたら「値替え多め」）。'}));
   document.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>{S.mockMix=b.dataset.mix;save();exam()});
@@ -768,10 +774,23 @@ function w4(){
   $('#w4n').onclick=()=>{W4={seed:Math.floor(Math.random()*1e9)+1,in:['','','',''],res:null,show:false,tries:0};w4();scrollTo({top:0})};
   [0,1,2,3].forEach(k=>$('#w4i'+k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();k<3?$('#w4i'+(k+1)).focus():$('#w4c').click()}});
 }
+// ---- 変換対まとめ ----
+const PV={sec:'',hide:''};Object.assign(PV,S.pv||{});
+function pairs(){const P=window.PAIRS,ps=()=>{S.pv={...PV};save()};
+  page(phead('変換対','覚える変換対まとめ','テストの途中計算でそのまま使う変換対を、フーリエ・ラプラス・z・DFTぜんぶ1ページに集めた。「右を隠す」で左だけ見て言えるか試せるよ。',`<span class="tag pri num">全 ${P.reduce((n,s)=>n+s.rows.length,0)} 個</span>`)+
+  `<div class="panel" style="padding-block:14px"><div class="chips" id="pchips"><button class="chip ${PV.sec?'':'on'}" data-s="">すべて</button>${P.map(s=>`<button class="chip ${PV.sec===s.id?'on':''}" data-s="${s.id}">${s.name}</button>`).join('')}</div><div class="tool" style="margin:10px 0 0">${[['','全部見せる'],['R','右（変換後）を隠す'],['L','左（元の信号）を隠す']].map(([k,l])=>`<button class="tbtn ${PV.hide===k?'on':''}" data-h="${k}">${l}</button>`).join('')}</div></div>
+  ${!PV.sec?`<div class="panel"><h2>3つを横に並べると</h2><div style="overflow-x:auto"><div class="p3">${['','フーリエ $G(\\omega)$','ラプラス $F(s)$','z変換 $X(z)$'].map(h=>`<b>${h}</b>`).join('')}${window.PAIR3.map(r=>r.map((c,i)=>`<div class="${i?'':'h'}">$${i?'\\displaystyle ':''}${c}$</div>`).join('')).join('')}</div></div><p class="lead" style="margin:10px 0 0">指数は全部「分母に 変数 + a（z は z − a）」の形。ラプラスの s を jω にするとフーリエになる。</p></div>`:''}
+  ${P.filter(s=>!PV.sec||s.id===PV.sec).map(s=>`<h2 class="termh">${s.name}<small>${s.sub}</small></h2><div class="panel ftl"><div class="phd"><span></span><b>$${s.L}$</b><b>$${s.R}$</b></div>${s.rows.map((r,i)=>`<div class="ftrow pr"><span class="no num">${i+1}</span><div class="c ${PV.hide==='L'?'hid':''}">$${r[0]}$<button class="hidc">タップ</button></div><div class="c ${PV.hide==='R'?'hid':''}">$\\displaystyle ${r[1]}$${r[2]?`<small>（${r[2]}）</small>`:''}<button class="hidc">タップで表示</button></div><div class="hint ${PV.hide?'hid':''}">${tx(r[3])}<button class="hidc">ひとこと</button></div></div>`).join('')}</div>`).join('')}`,
+  ()=>sideHTML({advice:'まず「全部見せる」で上から眺めて、次に「右を隠す」で1個ずつタップして確認。z変換は右側と左側で式が同じで ROC だけ違うのが一番の注意ポイント。'}));
+  const el=$('.mainc');math(el);
+  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{PV.sec=b.dataset.s;ps();pairs()});
+  el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{PV.hide=b.dataset.h;ps();pairs()});
+  el.querySelectorAll('.hidc').forEach(b=>b.onclick=()=>b.closest('.ftrow').querySelectorAll('.hid').forEach(x=>x.classList.remove('hid')));
+}
 
 function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();
-  if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(h==='formulas'){route.last=h;fall()}else if(h==='exam'){route.last=h;exam()}else if(h==='mock'){route.last=h;mock()}else if(h==='ft31'){if(route.last!==h)ftDeal();route.last=h;ft31()}else if(h==='w4'){route.last=h;w4()}else if(h==='drill'){route.last=h;drill()}else if(c){if(route.last!==h||route.nextTab)tab=route.nextTab||'story';route.nextTab=null;route.last=h;chapter(c)}else{route.last='';home()}
-  const sec=h==='words'||h==='formulas'?h:['exam','mock','ft31','w4'].includes(h)?'exam':(h==='drill'||c)?'drill':'home';document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===sec));
+  if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(h==='formulas'){route.last=h;fall()}else if(h==='exam'){route.last=h;exam()}else if(h==='mock'){route.last=h;mock()}else if(h==='ft31'){if(route.last!==h)ftDeal();route.last=h;ft31()}else if(h==='w4'){route.last=h;w4()}else if(h==='pairs'){route.last=h;pairs()}else if(h==='drill'){route.last=h;drill()}else if(c){if(route.last!==h||route.nextTab)tab=route.nextTab||'story';route.nextTab=null;route.last=h;chapter(c)}else{route.last='';home()}
+  const sec=h==='words'||h==='formulas'||h==='pairs'?h:['exam','mock','ft31','w4'].includes(h)?'exam':(h==='drill'||c)?'drill':'home';document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===sec));
   hud();scrollTo({top:0});}
 document.querySelectorAll('#gnav button').forEach(b=>b.onclick=()=>go(b.dataset.n));
 const start=()=>{window.CH.sort((a,b)=>a.no-b.no);hud();route();addEventListener('hashchange',route)};

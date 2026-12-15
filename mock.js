@@ -306,3 +306,32 @@ window.MOCK={G,RNG,W4V,cx,
 };
 G.dft4s=r=>{const o=G.dft4(r,{sparse:true});return {q:S`その式を使って $x[n]=\{${o.x.join(',')}\}$（$N=4$）のDFTを求めよ。`,steps:o.steps.slice(0,9),final:o.final}};
 })();
+/* ===== 覚える変換対まとめ（#pairs） [x, X, 条件, ひとこと] ===== */
+(function(){const S=String.raw;
+window.PAIRS=[
+ {id:'ft',name:'フーリエ変換',sub:'資料10・表3.1（結果は暗記。導出は出ない）',L:S`g(t)`,R:S`G(\omega)`,rows:window.FT31.map(r=>[r[0],r[1],r[2],r[3]]).concat([[S`\text{矩形パルス}\ (|t|\le\tfrac T2\text{ で }1)`,S`T\,\mathrm{sinc}\dfrac{\omega T}{2}=\dfrac{2\sin(\omega T/2)}{\omega}`,'','例題10-8。ω = 0 で T（＝面積）、最初の0は ω = 2π/T。']])},
+ {id:'lap',name:'ラプラス変換',sub:'資料01（後期）',L:S`f(t)`,R:S`F(s)`,rows:[
+  [S`\delta(t)`,S`1`,'すべての s','フーリエと同じく 1。'],
+  [S`u(t)`,S`\dfrac{1}{s}`,'σ > 0','フーリエ変換は存在しないけど、ラプラスなら出せる。'],
+  [S`t\,u(t)`,S`\dfrac{1}{s^2}`,'σ > 0','t を掛けると分母の s が1乗ふえる。'],
+  [S`e^{-at}u(t)`,S`\dfrac{1}{s+a}`,'σ > −a','s → jω にするとフーリエの 1/(a+jω)。'],
+  [S`\cos(\omega_0t)u(t)`,S`\dfrac{s}{s^2+\omega_0^2}`,'σ > 0','cos は分子が s。'],
+  [S`\sin(\omega_0t)u(t)`,S`\dfrac{\omega_0}{s^2+\omega_0^2}`,'σ > 0','sin は分子が ω₀。'],
+  [S`e^{-at}\cos(\omega_0t)u(t)`,S`\dfrac{s+a}{(s+a)^2+\omega_0^2}`,'σ > −a','cos の式の s を全部 s + a にずらしたもの（s推移）。']]},
+ {id:'z',name:'z変換',sub:'資料02 p.39「代表的なz変換対」（逆z変換で何回も使う）',L:S`x[n]`,R:S`X(z)`,rows:[
+  [S`\delta[n]`,S`1`,'すべての z','n = 0 の1項だけ。'],
+  [S`\delta[n-k]`,S`z^{-k}`,'|z| > 0（k > 0）','k だけ遅れると z^{−k}。'],
+  [S`u[n]`,S`\dfrac{z}{z-1}`,'|z| > 1','下の aⁿu[n] で a = 1 にしたもの。'],
+  [S`a^nu[n]`,S`\dfrac{z}{z-a}=\dfrac{1}{1-az^{-1}}`,'|z| > |a|','右側信号 → ROC は円の外側。一番使う。'],
+  [S`-a^nu[-n-1]`,S`\dfrac{z}{z-a}`,'|z| < |a|','式は右側と同じ！ ROC（円の内側）とマイナスと u[−n−1] で区別する。'],
+  [S`na^nu[n]`,S`\dfrac{az}{(z-a)^2}`,'|z| > |a|','n を掛けると −z d/dz。重解の逆z変換で使う。']]},
+ {id:'dft',name:'DFT',sub:'資料11の例題で出た結果',L:S`x[n]`,R:S`X[k]`,rows:[
+  [S`\delta[n]`,S`1`,'すべての k','全部の周波数に同じ強さ。'],
+  [S`\delta[n-n_0]`,S`W^{kn_0}=e^{-j\frac{2\pi}{N}kn_0}`,'','ずらすと回転因子が掛かる（大きさは1のまま）。'],
+  [S`\cos\dfrac{2\pi mn}{N}`,S`X[m]=X[N-m]=\dfrac N2,\ \text{他は }0`,'','2本だけ立つ。高さは N/2。']]}
+];
+window.PAIR3=[ // 3つの変換を横に並べる
+ [S`\text{インパルス}`,S`1`,S`1`,S`1`],
+ [S`\text{ステップ}`,S`\pi\delta(\omega)+\frac{1}{j\omega}`,S`\frac1s`,S`\frac{z}{z-1}`],
+ [S`\text{指数}`,S`\frac{1}{a+j\omega}`,S`\frac{1}{s+a}`,S`\frac{z}{z-a}`]];
+})();
