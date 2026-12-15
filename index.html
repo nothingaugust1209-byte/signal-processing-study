@@ -697,7 +697,7 @@ function bindMock(){const root=$('.mainc');
     const sc=mockScore(m);redrawQ(i);$('#mtag').textContent=`採点 ${sc.n} / ${sc.all}`;
     const sum=$('#msum');sum.outerHTML=mockSum();math($('#msum'));bindMock();
     if(sc.n===sc.all&&!m.fin){m.fin=1;const pct=Math.round(100*sc.got/sc.all);if(!S.mockHist)S.mockHist=[];S.mockHist.unshift({no:m.no,d:m.d,pct,mix:m.mix});S.mockHist=S.mockHist.slice(0,20);save();gain('mock-'+m.id,50,'模擬テスト完走！');const r=$('#msum').getBoundingClientRect();boom(innerWidth/2,Math.min(innerHeight-80,Math.max(80,r.top+60)));$('#msum').scrollIntoView({behavior:'smooth',block:'start'})}
-    else if(first){const nx=m.items.findIndex((_,k)=>k>i&&m.g[k]==null);if(nx>0)$('#mq'+nx)?.scrollIntoView({behavior:'smooth',block:'start'})}
+    else if(first){const nx=m.items.findIndex((_,k)=>k>i&&m.g[k]==null);if(nx>0){const q=$('#mq'+nx);if(q){const d=q.getBoundingClientRect().top-innerHeight*.6;if(d>0)scrollBy({top:Math.min(d,innerHeight*.5),behavior:'smooth'})}}}
     rside()});
   root.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>$('#mq'+b.dataset.jump)?.scrollIntoView({behavior:'smooth',block:'start'}));
 }
