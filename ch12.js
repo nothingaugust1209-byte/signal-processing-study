@@ -25,19 +25,19 @@ formulas:[
 {name:'FFT（基数2）',tex:S`\text{乗算 }\frac N2\log_2N,\quad\text{加算 }N\log_2N`,mean:'O(N log₂N)。log₂N 段 × 各段 N/2 個のバタフライ'},
 {name:'前提',tex:S`N=2^m`,mean:'足りなければ後ろに 0 を詰める'}]},
 {group:'回転因子の性質',items:[
-{name:'定義',tex:S`W_N=e^{-j\frac{2\pi}{N}}`},
-{name:'指数2倍 → 点数半分',tex:S`W_N^{2kn}=W_{N/2}^{kn}\quad(\text{例}:W_8^{2kn}=W_4^{kn})`},
-{name:'周期性',tex:S`W_{N/2}^{(k+N/2)n}=W_{N/2}^{kn}`},
+{name:'定義',tex:S`W_N=e^{-j\frac{2\pi}{N}}`,mean:'N 点DFTの回転因子。単位円を N 等分した矢印のうち、時計回りに1つ目'},
+{name:'指数2倍 → 点数半分',tex:S`W_N^{2kn}=W_{N/2}^{kn}\quad(\text{例}:W_8^{2kn}=W_4^{kn})`,mean:'W_N を2乗すると W_{N/2} になる。N 点DFTを N/2 点DFT 2つに分けられる理由'},
+{name:'周期性',tex:S`W_{N/2}^{(k+N/2)n}=W_{N/2}^{kn}`,mean:'k を N/2 ずらしても同じ値。だから前半で計算した X_0[k], X_1[k] を後半でも使い回せる'},
 {name:'対称性（半周で符号反転）',tex:S`W_N^{k+N/2}=-W_N^k\quad(\text{例}:W_8^{k+4}=-W_8^k)`,mean:'W_N^{N/2} = e^{−jπ} = −1'},
-{name:'2点DFTの回転因子',tex:S`W_2=e^{-j\pi}=-1`}]},
+{name:'2点DFTの回転因子',tex:S`W_2=e^{-j\pi}=-1`,mean:'W_2 = −1 なので、2点DFTは足し算と引き算だけでできる'}]},
 {group:'時間間引きFFT',items:[
-{name:'偶奇分割',tex:S`x_0[n]=x[2n],\qquad x_1[n]=x[2n+1]`},
+{name:'偶奇分割',tex:S`x_0[n]=x[2n],\qquad x_1[n]=x[2n+1]`,mean:'偶数番目と奇数番目に分ける（時間間引き）。それぞれ N/2 点の信号になる'},
 {name:'分割後の式',tex:S`X[k]=X_0[k]+W_N^kX_1[k]`,mean:'X₀, X₁ は N/2 点DFT'},
-{name:'前半と後半',tex:S`\begin{aligned}X[k]&=X_0[k]+W_N^kX_1[k]\\X[k+\tfrac N2]&=X_0[k]-W_N^kX_1[k]\end{aligned}\quad(0\le k<\tfrac N2)`},
-{name:'バタフライ演算',tex:S`X=A+W\cdot B,\qquad Y=A-W\cdot B`},
-{name:'2点DFT',tex:S`X[0]=x[0]+x[1],\qquad X[1]=x[0]-x[1]`},
+{name:'前半と後半',tex:S`\begin{aligned}X[k]&=X_0[k]+W_N^kX_1[k]\\X[k+\tfrac N2]&=X_0[k]-W_N^kX_1[k]\end{aligned}\quad(0\le k<\tfrac N2)`,mean:'同じ X_0[k] と W^kX_1[k] を、足すか引くかだけで前半と後半の両方が出る'},
+{name:'バタフライ演算',tex:S`X=A+W\cdot B,\qquad Y=A-W\cdot B`,mean:'掛け算1回（W·B）で出力が2つ出る。図にすると蝶の形'},
+{name:'2点DFT',tex:S`X[0]=x[0]+x[1],\qquad X[1]=x[0]-x[1]`,mean:'和と差だけ。FFT の一番小さい部品'},
 {name:'ビット反転（N=8）',tex:S`0,4,2,6,1,5,3,7`,mean:'番号を3ビットの2進数にして左右反転'},
-{name:'逆FFT',tex:S`x[n]=\frac1N\sum_{k=0}^{N-1}X[k]e^{j\frac{2\pi}{N}kn}`}]}
+{name:'逆FFT',tex:S`x[n]=\frac1N\sum_{k=0}^{N-1}X[k]e^{j\frac{2\pi}{N}kn}`,mean:'逆DFTを FFT と同じ手順で計算する。指数の符号が ＋ で、最後に 1/N を掛ける'}]}
 ],
 examples:[
 {id:'1',title:'例題12-1：回転因子の3つの性質を確かめる',src:'資料12 p.12・p.14',q:S`(1) $W_8^{2kn}=W_4^{kn}$、(2) $W_4^{(k+4)n}=W_4^{kn}$、(3) $W_8^{k+4}=-W_8^k$ を示せ。`,

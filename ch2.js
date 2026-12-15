@@ -27,23 +27,23 @@ formulas:[
 {name:'片側z変換',tex:S`X(z)=\sum_{n=0}^{\infty}x[n]z^{-n}`,mean:'初期値つき差分方程式を解くとき。因果的信号なら両側と同じ'},
 {name:'z の極座標',tex:S`z=re^{j\omega},\quad z^{-n}=r^{-n}e^{-j\omega n}`,mean:'r^{-n}：発散を抑える減衰項 ／ e^{-jωn}：周波数成分を取り出す部分（DTFTと同じ）'},
 {name:'DTFTとの関係',tex:S`X(e^{j\omega})=X(z)\big|_{z=e^{j\omega}}`,mean:'単位円上のz変換がDTFT。ROC が単位円を含む ⇔ DTFT が存在'},
-{name:'遅延',tex:S`z^{-1}=\text{1サンプルの遅延}`},
+{name:'遅延',tex:S`z^{-1}=\text{1サンプルの遅延}`,mean:'z^{-1} を掛ける ＝ 信号を1サンプル遅らせる。ブロック図の「D」の箱と同じ'},
 {name:'等比級数（最重要ツール）',tex:S`\sum_{n=0}^{\infty}q^n=\frac{1}{1-q}\quad(|q|<1)`,mean:'|q| ≥ 1 だと発散。この条件がROCになる'},
 {name:'等比級数（1から始まる）',tex:S`\sum_{m=1}^{\infty}q^m=\frac{q}{1-q}\quad(|q|<1)`,mean:'0から始まる和から最初の1（q⁰）を引いたもの。左側信号で使う'}]},
 {group:'代表的なz変換対（逆z変換でも使う）',items:[
-{name:'インパルス',tex:S`\delta[n]\leftrightarrow1\quad(\text{すべての }z)`},
-{name:'シフトしたインパルス',tex:S`\delta[n-k]\leftrightarrow z^{-k}\quad(|z|>0,\ k>0)`},
-{name:'単位ステップ',tex:S`u[n]\leftrightarrow\frac{z}{z-1}\quad(|z|>1)`},
-{name:'指数（右側）',tex:S`a^nu[n]\leftrightarrow\frac{z}{z-a}=\frac{1}{1-az^{-1}}\quad(|z|>|a|)`},
+{name:'インパルス',tex:S`\delta[n]\leftrightarrow1\quad(\text{すべての }z)`,mean:'δ[n] は n = 0 だけ 1 なので、和の項が1個だけ残って 1'},
+{name:'シフトしたインパルス',tex:S`\delta[n-k]\leftrightarrow z^{-k}\quad(|z|>0,\ k>0)`,mean:'k サンプル遅れたインパルスは z^{-k}。z = 0 だと 1/0 で発散するので |z| > 0'},
+{name:'単位ステップ',tex:S`u[n]\leftrightarrow\frac{z}{z-1}\quad(|z|>1)`,mean:'1 + z^{-1} + z^{-2} + … の等比級数の和。公比の大きさ |z^{-1}| < 1、つまり |z| > 1 で収束'},
+{name:'指数（右側）',tex:S`a^nu[n]\leftrightarrow\frac{z}{z-a}=\frac{1}{1-az^{-1}}\quad(|z|>|a|)`,mean:'公比 az^{-1} の等比級数。極は z = a で、ROC は極より外側の円の外'},
 {name:'指数（左側）',tex:S`-a^nu[-n-1]\leftrightarrow\frac{z}{z-a}\quad(|z|<|a|)`,mean:'式は右側と同じ！ROCだけが違う'},
-{name:'n倍の指数',tex:S`na^nu[n]\leftrightarrow\frac{az}{(z-a)^2}\quad(|z|>|a|)`}]},
+{name:'n倍の指数',tex:S`na^nu[n]\leftrightarrow\frac{az}{(z-a)^2}\quad(|z|>|a|)`,mean:'n が掛かると分母が2乗（重解）になる。逆z変換で重解が出たらこれで戻す'}]},
 {group:'収束領域（ROC）の性質',items:[
 {name:'ROCの定義',tex:S`\sum_{n}|x[n]z^{-n}|<\infty`,mean:'|z^{-n}| = r^{-n} なので |z| だけで決まる'},
 {name:'形',tex:S`R_{x-}<|z|\lt R_{x+}`,mean:'原点中心の円環。ROC の中に極は含まれない。境界は極の位置で決まる'},
 {name:'信号の形とROC',tex:S`\text{右側}:|z|>R_{x-},\ \ \text{左側}:|z|\lt R_{x+},\ \ \text{有限長}:0<|z|<\infty`,mean:'両側信号は円環（共通部分がなければ存在しない）'},
-{name:'安定',tex:S`\text{安定}\iff\text{ROCが単位円 }|z|=1\text{ を含む}`},
-{name:'因果的',tex:S`\text{因果的}\iff\text{ROCが最も外側の極の外側}`},
-{name:'因果的かつ安定',tex:S`\text{すべての極が単位円の内側}`}]}
+{name:'安定',tex:S`\text{安定}\iff\text{ROCが単位円 }|z|=1\text{ を含む}`,mean:'安定 ＝ 大きさが有限の入力に対して出力も有限。単位円上はフーリエ変換が見える場所で、ROC がそこを含めば OK'},
+{name:'因果的',tex:S`\text{因果的}\iff\text{ROCが最も外側の極の外側}`,mean:'因果的 ＝ 未来の入力を使わない（n < 0 で h[n] = 0）。右側の信号なので ROC は外側'},
+{name:'因果的かつ安定',tex:S`\text{すべての極が単位円の内側}`,mean:'上の2つを合わせると「ROC が外側」かつ「単位円を含む」→ 極がぜんぶ |z| < 1 に入っていればいい'}]}
 ],
 examples:[
 {id:'1',title:'例題2-1：単位インパルス δ[n]',src:'資料02 p.20',q:S`$x[n]=\delta[n]$ のz変換を求めよ。`,
