@@ -286,6 +286,22 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 .lvup .num{font-size:56px;line-height:1.1;color:var(--pri);font-weight:700}
 /* ===== 模擬テスト・表3.1・4点DFT ===== */
 .termh small{font-size:13px;font-weight:500;color:var(--mute);margin-left:10px}
+.skt{font-size:16px;margin:0 0 8px}
+.sknote{margin:10px 0 -2px!important;font-size:13px}
+.skbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid var(--line2);background:var(--card);border-radius:10px;padding:10px 16px;min-height:48px;font-weight:600;font-size:14px;color:var(--pri);text-align:left}
+.skbtn:hover{border-color:var(--pri)}
+.skbtn .chev{transition:transform .2s;font-size:12px}
+.skbtn.on{background:var(--pri2);border-color:var(--pri)}
+.skbtn.on .chev{transform:rotate(180deg)}
+.skans{margin-top:12px}
+.skans.drop{animation:skdrop .22s ease-out}
+@keyframes skdrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.skm{background:var(--bg2);border-radius:10px;padding:12px 16px;font-size:14px;overflow-x:auto}
+.skl{font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.skans .final{margin-top:12px;overflow-x:auto}
+.skans .final p{margin:6px 0}
+.skans .katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.skhub{border:1px solid var(--pri)}
 .mq{margin-bottom:14px}
 .mqh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .mqn{font-weight:700;background:var(--pri);color:#fff;border-radius:7px;padding:1px 10px;font-size:14px}
@@ -358,6 +374,7 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 <script src="labs2.js"></script>
 <script src="words.js"></script>
 <script src="mock.js"></script>
+<script src="saka.js"></script>
 <script>
 {
 const KEY='sp-dojo-v1';
@@ -710,11 +727,54 @@ function exam(){
    <p class="lead">定義式 5 ／ 例題 8 ／ レポート 2 ／ キーワード 5 を毎回ランダムに出題。例題とレポートは「授業資料そのまま」と「数字を変えたもの」が混ざるよ。</p>
    <div class="chips" style="margin:8px 0 14px">${Object.entries(MIX).map(([k,[,l]])=>`<button class="chip ${(S.mockMix||'half')===k?'on':''}" data-mix="${k}">${l}</button>`).join('')}</div>
    <div class="row"><button class="btn" onclick="newMock()">模擬テストを作る ${ICON.arr}</button>${m&&!m.fin?`<button class="btn ghost" onclick="go('mock')">第${m.no}回の続き（採点 ${sc.n}/${sc.all}）</button>`:m?`<button class="btn ghost" onclick="go('mock')">第${m.no}回を見直す</button>`:''}</div></div>
+  <div class="panel skhub"><div class="sb"><h2 style="margin:0">坂本テスト</h2><span class="tag pri">全${window.SAKA.length}問</span></div>
+   <p class="lead">友達の坂本が作った試験対策問題集。定義と性質 22・例題 37・レポート 16・キーワード 45。問題の下の「解答・解説を見る」を押すとその場で開くよ。</p>
+   <div class="row" style="margin-top:12px"><button class="btn" onclick="go('saka')">坂本テストを解く ${ICON.arr}</button><span class="foot num" style="align-self:center">採点 ${skStat().n} / ${window.SAKA.length}・◎ ${skStat().ok}</span></div></div>
   <div class="tiles"><button class="tile" onclick="go('pairs')"><span class="ic">↔</span><span><b>覚える変換対まとめ</b><small>フーリエ・ラプラス・z・DFT を1ページで一覧</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button><button class="tile" onclick="go('ft31')"><span class="ic">表</span><span><b>表3.1 フーリエ変換例 暗記</b><small>14個のペアを一覧・カードで（覚えた ${known} / ${window.FT31.length}）</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button><button class="tile" onclick="go('w4')"><span class="ic">W₄</span><span><b>4点DFT 行列ドリル</b><small>W₄ の行列に数字を入れて X[k] を計算（正解 ${S.w4n||0} 問）</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button></div>
   <div class="panel"><h2>これまでの模擬テスト</h2>${H.length?H.map(h=>`<div class="srow"><span>第${h.no}回 <small style="color:var(--mute)">${h.d}・${MIX[h.mix]?.[1]||''}</small></span><b class="num">${h.pct} 点</b></div>`).join(''):'<p class="lead" style="margin:0">まだないよ。上のボタンで1回目を作ってみよう。</p>'}</div>`,
   ()=>sideHTML({advice:'おすすめの順番：①表3.1を一覧で眺める → ②4点DFTドリルを3問 → ③模擬テスト（最初は「例題そのまま多め」、慣れたら「値替え多め」）。'}));
   document.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>{S.mockMix=b.dataset.mix;save();exam()});
 }
+
+// ---- 坂本テスト（友達の坂本が作った問題集 120問） ----
+const SKSEC={dia:['◆ 本番形式','◆ の 20 問（定義5・例題8・レポート2・キーワード5）で本番形式の演習'],1:['1 定義と性質','定義式・性質・等式'],2:['2 例題','授業資料の例題 31 題＋追加演習 6 題'],3:['3 レポート','前期・後期のレポート課題'],4:['4 キーワード','語句の意味を 1～2 文で説明'],miss:['× △ の復習','自己採点で × か △ にした問題']};
+const SKV={tab:'1',def:false};Object.assign(SKV,S.skv||{});
+const skStat=()=>{const L=window.SAKA,g=S.skg||{};const n=L.filter(q=>g[q.n]!=null).length,ok=L.filter(q=>g[q.n]===2).length;return {n,ok,all:L.length}};
+function skCard(q){const g=(S.skg||{})[q.n],op=(S.sko||{})[q.n];
+  return `<div class="panel mq skq" id="sk${q.n}"><div class="mqh"><span class="mqn num">${q.n}</span>${q.dia?'<span class="tag pri">◆ 本番想定</span>':''}${q.kind?`<span class="tag">${esc(q.kind)}</span>`:''}<span class="tag">${esc(q.src)}</span>${g!=null?`<span class="tag gtag g${g}">${GR[g][0]} ${GR[g][1]}</span>`:''}</div>
+  <h3 class="skt">${esc(q.t)}</h3><div class="qtext">${tx(q.q)}</div>
+  <button class="skbtn ${op?'on':''}" data-sk="${q.n}" aria-expanded="${op?'true':'false'}"><span>${op?'解答・解説を閉じる':'解答・解説を見る'}</span><span class="chev">▼</span></button>
+  ${op?`<div class="skans">${q.m?`<div class="skm"><div class="skl">${esc(q.ml)}</div>${tx(q.m)}</div>`:''}<div class="final"><h3>${q.s===4?'解答例':'解答・解説'}</h3>${tx(q.a)}</div>${q.r?`<p class="foot" style="margin:10px 0 0">関連資料：${esc(q.r)}</p>`:''}
+  <div class="gq">自己採点：自分の答えと見比べてタップ</div><div class="grade">${[2,1,0].map(v=>`<button class="g${v} ${g===v?'on':''}" data-skg="${v}" data-n="${q.n}"><b>${GR[v][0]}</b> ${GR[v][1]}</button>`).join('')}</div></div>`:''}</div>`}
+function saka(){
+  if(!S.skg)S.skg={};if(!S.sko)S.sko={};const L=window.SAKA,st=skStat(),ssave=()=>{S.skv={...SKV};save()};
+  const cnt=k=>k==='dia'?L.filter(q=>q.dia).length:k==='miss'?L.filter(q=>S.skg[q.n]===0||S.skg[q.n]===1).length:L.filter(q=>q.s===+k).length;
+  let Q=SKV.tab==='dia'?L.filter(q=>q.dia):SKV.tab==='miss'?L.filter(q=>S.skg[q.n]===0||S.skg[q.n]===1):L.filter(q=>q.s===+SKV.tab);
+  if(SKV.tab==='1'&&SKV.def)Q=Q.filter(q=>q.kind.startsWith('定義'));
+  const SN={1:'1. 定義と性質',2:'2. 例題',3:'3. レポート',4:'4. キーワードの説明'};
+  let body='',lastG='';Q.forEach(q=>{const gk=SKV.tab==='dia'||SKV.tab==='miss'?SN[q.s]:q.g;if(gk!==lastG){lastG=gk;body+=`<h2 class="termh">${esc(gk)}</h2>${SKV.tab!=='dia'&&SKV.tab!=='miss'&&q.gn?`<p class="lead sknote">${tx(q.gn)}</p>`:''}`}body+=skCard(q)});
+  if(!Q.length)body=`<div class="panel"><p class="lead" style="margin:0">${SKV.tab==='miss'?'× か △ にした問題はまだないよ。解いて自己採点すると、ここに集まる。':'問題がないよ。'}</p></div>`;
+  const opened=Q.filter(q=>S.sko[q.n]).length;
+  page(phead('<button onclick="go(\'exam\')">模擬テスト</button> / 坂本テスト','坂本テスト','友達の坂本が作ってくれた試験対策問題集（全 120 問）。紙に答えを書いてから <b>「解答・解説を見る」</b> を押して見比べよう。◎ △ × で自己採点すると、× と △ は「復習」タブに集まるよ。',`<span class="tag pri num">採点 ${st.n} / ${st.all}</span>`,
+    `<nav class="seg tabs">${Object.keys(SKSEC).map(k=>`<button data-skt="${k}" class="${SKV.tab===k?'on':''}">${SKSEC[k][0]} <small class="num">${cnt(k)}</small></button>`).join('')}</nav>`)+
+   `<div class="panel" style="padding-block:14px"><p class="lead" style="margin:0 0 10px!important">${SKSEC[SKV.tab][1]}。${SKV.tab==='1'?'坂本おすすめ：<b>まず「定義」の 8 問（1-01～1-03、1-05～1-07、1-09、1-11）だけ</b>解いて、次に「性質」「等式・条件」へ。':''}</p><div class="tool" style="margin:0">${SKV.tab==='1'?`<button class="tbtn ${SKV.def?'on':''}" id="skdef">「定義」の 8 問だけ</button>`:''}<button class="tbtn" id="skall">${opened===Q.length&&Q.length?'解説をぜんぶ閉じる':'解説をぜんぶ開く'}</button></div></div>`+
+   body+
+   `<div class="panel"><button class="skbtn ${S.sknote?'on':''}" id="sknote"><span>坂本メモ：授業資料で迷いやすい表記（巻末の補足）</span><span class="chev">▼</span></button>${S.sknote?`<div class="skans">${window.SAKA_NOTE.map(([h,s,t])=>`<h3 style="margin-top:14px">${esc(h)}</h3><p class="foot" style="margin:0 0 4px">${esc(s)}</p>${t}`).join('')}</div>`:''}</div>`,
+   ()=>sideHTML({advice:'坂本おすすめの順番：①「1 定義と性質」の「定義」8問 → ②性質・等式 → ③「◆ 本番形式」の20問を時間を計って。分からなかった問題は ×／△ をつけて「復習」タブで回そう。'}));
+  math($('.mainc'));
+  document.querySelectorAll('[data-skt]').forEach(b=>b.onclick=()=>{SKV.tab=b.dataset.skt;ssave();saka();scrollTo({top:0})});
+  $('#skdef')&&($('#skdef').onclick=()=>{SKV.def=!SKV.def;ssave();saka()});
+  $('#skall').onclick=()=>{const close=opened===Q.length;Q.forEach(q=>{if(close)delete S.sko[q.n];else S.sko[q.n]=1});save();saka()};
+  $('#sknote').onclick=()=>{S.sknote=!S.sknote;save();const y=scrollY;saka();scrollTo({top:y})};
+  bindSk();
+}
+function bindSk(){const root=$('.mainc');
+  root.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const n=b.dataset.sk;if(S.sko[n])delete S.sko[n];else S.sko[n]=1;save();redrawSk(n,!!S.sko[n])});
+  root.querySelectorAll('[data-skg]').forEach(b=>b.onclick=()=>{const n=b.dataset.n,v=+b.dataset.skg,first=S.skg[n]==null;S.skg[n]=v;
+    if(first){answered('saka-'+n,v===2);if(v===2)gain('saka-'+n,10,'坂本テスト '+n)}save();redrawSk(n);
+    const st=skStat(),t=document.querySelector('.panel .tag.pri.num');if(t)t.textContent=`採点 ${st.n} / ${st.all}`;rside()});
+}
+function redrawSk(n,anim){const el=document.getElementById('sk'+n);if(!el)return;const q=window.SAKA.find(x=>x.n===n);el.outerHTML=skCard(q);const e=document.getElementById('sk'+n);math(e);if(anim){const a=e.querySelector('.skans');a&&a.classList.add('drop')}bindSk()}
 
 // ---- 表3.1 暗記 ----
 const FT={view:'list',hide:'G',rev:false,yet:false};Object.assign(FT,S.ftv||{});
@@ -790,8 +850,8 @@ function pairs(){const P=window.PAIRS,ps=()=>{S.pv={...PV};save()};
 }
 
 function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();
-  if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(h==='formulas'){route.last=h;fall()}else if(h==='exam'){route.last=h;exam()}else if(h==='mock'){route.last=h;mock()}else if(h==='ft31'){if(route.last!==h)ftDeal();route.last=h;ft31()}else if(h==='w4'){route.last=h;w4()}else if(h==='pairs'){route.last=h;pairs()}else if(h==='drill'){route.last=h;drill()}else if(c){if(route.last!==h||route.nextTab)tab=route.nextTab||'story';route.nextTab=null;route.last=h;chapter(c)}else{route.last='';home()}
-  const sec=h==='words'||h==='formulas'||h==='pairs'?h:['exam','mock','ft31','w4'].includes(h)?'exam':(h==='drill'||c)?'drill':'home';document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===sec));
+  if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(h==='formulas'){route.last=h;fall()}else if(h==='exam'){route.last=h;exam()}else if(h==='mock'){route.last=h;mock()}else if(h==='ft31'){if(route.last!==h)ftDeal();route.last=h;ft31()}else if(h==='w4'){route.last=h;w4()}else if(h==='saka'){route.last=h;saka()}else if(h==='pairs'){route.last=h;pairs()}else if(h==='drill'){route.last=h;drill()}else if(c){if(route.last!==h||route.nextTab)tab=route.nextTab||'story';route.nextTab=null;route.last=h;chapter(c)}else{route.last='';home()}
+  const sec=h==='words'||h==='formulas'||h==='pairs'?h:['exam','mock','ft31','w4','saka'].includes(h)?'exam':(h==='drill'||c)?'drill':'home';document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===sec));
   hud();scrollTo({top:0});}
 document.querySelectorAll('#gnav button').forEach(b=>b.onclick=()=>go(b.dataset.n));
 const start=()=>{window.CH.sort((a,b)=>a.no-b.no);hud();route();addEventListener('hashchange',route)};
