@@ -357,7 +357,7 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 
 <header class="top"><div class="wrap hbar">
   <button class="brand" onclick="go('home')" aria-label="ダッシュボードへ"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17h4l3-9 5 17 4-13 3 7 2-2h7"/></svg><span><b>信号処理道場</b><small>SIGNAL PROCESSING DOJO</small></span></button>
-  <nav class="gnav" id="gnav"><button data-n="home">ダッシュボード</button><button data-n="drill">道場演習</button><button data-n="reidai">例題ドリル</button><button data-n="exam">模擬テスト</button><button data-n="formulas">公式集</button><button data-n="pairs">変換対</button><button data-n="words">単語帳</button></nav>
+  <nav class="gnav" id="gnav"><button data-n="home">ダッシュボード</button><button data-n="drill">道場演習</button><button data-n="reidai">例題ドリル</button><button data-n="exam">模擬テスト</button><button data-n="formulas">公式集</button><button data-n="words">単語帳</button></nav>
   <div class="lvcard"><span class="lvn num" id="lvb">Lv.1</span><span class="lvx"><small class="num" id="xpt">0 / 60 XP</small><span class="xpbar"><i id="xpi"></i></span></span><span class="badge" id="ttl">入門生</span></div>
 </div></header>
 <main id="app"><div class="wrap" style="padding-block:40px">読み込み中…</div></main>
@@ -786,23 +786,27 @@ function bindSk(){const root=$('.mainc');
 function redrawSk(n,anim){const el=document.getElementById('sk'+n);if(!el)return;const q=window.SAKA.find(x=>x.n===n);el.outerHTML=skCard(q);const e=document.getElementById('sk'+n);math(e);if(anim){const a=e.querySelector('.skans');a&&a.classList.add('drop')}bindSk()}
 
 // ---- 例題ドリル（全範囲の例題を通しで） ----
-const RV={cats:[],shuf:true,only:'all',noProof:true};Object.assign(RV,(S.rv&&S.rv.f)||{});
+const RV={cats:[],shuf:true,only:'all',noProof:true,src:'all'};Object.assign(RV,(S.rv&&S.rv.f)||{});
 let rvDeck=(S.rv&&S.rv.deck)||[],rvI=(S.rv&&S.rv.i)||0,rvK=0,rvList=false;
 const rvSave=()=>{S.rv={f:{...RV},deck:rvDeck,i:rvI};save()};
 const rvAll=()=>window.CH.flatMap(c=>c.examples.map(e=>({c,e,k:c.id+'-e'+e.id})));
 const rvFind=k=>rvAll().find(x=>x.k===k);
 const isProof=e=>/証明|導く|導出/.test(e.title);
-const rvPool=()=>{const g=S.rg||{};return rvAll().filter(x=>(!RV.cats.length||RV.cats.includes(x.c.id))&&(!RV.noProof||!isProof(x.e))&&(RV.only==='all'||(RV.only==='yet'&&g[x.k]!==2)||(RV.only==='miss'&&(g[x.k]===0||g[x.k]===1))||(RV.only==='fav'&&isFav(x.k))))};
+const isShiryo=e=>/資料\d+ p\./.test(e.src||'')&&!/の手順で|レポート$/.test(e.src||''),isReport=e=>/レポート/.test(e.src||'');
+const rvSrc=e=>RV.src==='all'||(RV.src==='shiryo'&&isShiryo(e))||(RV.src==='report'&&isReport(e));
+const rvPool=()=>{const g=S.rg||{};return rvAll().filter(x=>(!RV.cats.length||RV.cats.includes(x.c.id))&&(!RV.noProof||!isProof(x.e))&&rvSrc(x.e)&&(RV.only==='all'||(RV.only==='yet'&&g[x.k]!==2)||(RV.only==='miss'&&(g[x.k]===0||g[x.k]===1))||(RV.only==='fav'&&isFav(x.k))))};
 const rvDeal=()=>{rvDeck=rvPool().map(x=>x.k);if(RV.shuf)for(let i=rvDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rvDeck[i],rvDeck[j]]=[rvDeck[j],rvDeck[i]]}rvI=0;rvK=0;rvSave()};
 function reidai(){
   if(!S.rg)S.rg={};
   rvDeck=rvDeck.filter(k=>rvFind(k));if(!rvDeck.length&&rvPool().length)rvDeal();
   const all=rvAll(),g=S.rg,n2=all.filter(x=>g[x.k]===2).length;
   const chs=window.CH.filter(c=>c.examples.length);
-  const cnt=id=>all.filter(x=>x.c.id===id&&(!RV.noProof||!isProof(x.e))).length;
+  const cnt=id=>all.filter(x=>x.c.id===id&&(!RV.noProof||!isProof(x.e))&&rvSrc(x.e)).length;
+  const SRC=[['all','出どころ：ぜんぶ'],['shiryo','資料の例題だけ'],['report','レポート問題だけ']];
   const ONLY=[['all','ぜんぶ'],['yet','◎以外'],['miss','×・△だけ'],['fav','★だけ']];
   const head=phead('例題ドリル','例題ドリル','テストの「例題」は授業資料の例題の値替えが出る。ここでは<b>全範囲の例題を1問ずつ通しで</b>解けるよ。問題を見たらまず紙に自分で解いて、それから「次の1行」で答え合わせ → ◎△×で自己採点。',`<span class="tag pri num">◎ ${n2} / ${all.length}</span>`)+
-   `<details class="panel rvset" style="padding-block:14px" ${RV.open?'open':''}><summary><b>出題範囲・順番</b><span class="num">${RV.cats.length?RV.cats.map(id=>short(window.CH.find(c=>c.id===id))).join('・'):'全範囲'} / ${ONLY.find(o=>o[0]===RV.only)[1]} / ${RV.shuf?'シャッフル':'順番どおり'} / ${rvDeck.length}問</span></summary><div class="chips" id="rvchips" style="margin-top:12px"><button class="chip ${RV.cats.length?'':'on'}" data-c="">全範囲</button>${chs.map(c=>`<button class="chip ${RV.cats.includes(c.id)?'on':''}" data-c="${c.id}">${esc(short(c))}<small>${cnt(c.id)}</small></button>`).join('')}</div>
+   `<details class="panel rvset" style="padding-block:14px" ${RV.open?'open':''}><summary><b>出題範囲・順番</b><span class="num">${RV.cats.length?RV.cats.map(id=>short(window.CH.find(c=>c.id===id))).join('・'):'全範囲'}${RV.src==='all'?'':' / '+(RV.src==='shiryo'?'資料の例題':'レポート')} / ${ONLY.find(o=>o[0]===RV.only)[1]} / ${RV.shuf?'シャッフル':'順番どおり'} / ${rvDeck.length}問</span></summary><div class="chips" id="rvchips" style="margin-top:12px"><button class="chip ${RV.cats.length?'':'on'}" data-c="">全範囲</button>${chs.map(c=>`<button class="chip ${RV.cats.includes(c.id)?'on':''}" data-c="${c.id}">${esc(short(c))}<small>${cnt(c.id)}</small></button>`).join('')}</div>
+   <div class="tool">${SRC.map(([k,l])=>`<button class="tbtn ${RV.src===k?'on':''}" data-sr="${k}">${l}</button>`).join('')}</div>
    <div class="tool">${ONLY.map(([k,l])=>`<button class="tbtn ${RV.only===k?'on':''}" data-o="${k}">${l}</button>`).join('')}</div>
    <div class="tool"><button class="tbtn ${RV.shuf?'on':''}" id="rvshuf">🔀 シャッフル ${RV.shuf?'ON':'OFF'}</button>${RV.shuf?'<button class="tbtn" id="rvre">もう一回混ぜる</button>':''}<button class="tbtn ${RV.noProof?'on':''}" id="rvpf">証明・導出の問題を外す${RV.noProof?'（外し中）':''}</button><button class="tbtn ${rvList?'on':''}" id="rvls">問題リスト</button></div>
    ${RV.noProof?'<p class="foot" style="margin:10px 0 0">先生情報（12/15）：証明・公式の導出はテストに出ない。なので「〜の証明」「〜を導く」の例題は外してあるよ。</p>':''}</details>`;
@@ -825,6 +829,7 @@ function reidai(){
   math($('.mainc'));
   const re=()=>{rvSave();reidai()},top=()=>$('#rvbox')?.scrollIntoView({behavior:'smooth',block:'start'});
   document.querySelectorAll('#rvchips .chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(!c)RV.cats=[];else{RV.cats=RV.cats.includes(c)?RV.cats.filter(x=>x!==c):[...RV.cats,c];if(RV.cats.length===chs.length)RV.cats=[]}rvDeal();reidai()});
+  document.querySelectorAll('[data-sr]').forEach(b=>b.onclick=()=>{RV.src=b.dataset.sr;rvDeal();reidai()});
   document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{RV.only=b.dataset.o;rvDeal();reidai()});
   $('.rvset').ontoggle=e=>{RV.open=e.target.open;rvSave()};
   $('#rvshuf').onclick=()=>{RV.shuf=!RV.shuf;rvDeal();reidai()};
@@ -919,7 +924,7 @@ function pairs(){const P=window.PAIRS,ps=()=>{S.pv={...PV};save()};
 
 function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();
   if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(h==='formulas'){route.last=h;fall()}else if(h==='exam'){route.last=h;exam()}else if(h==='mock'){route.last=h;mock()}else if(h==='ft31'){if(route.last!==h)ftDeal();route.last=h;ft31()}else if(h==='w4'){route.last=h;w4()}else if(h==='saka'){route.last=h;saka()}else if(h==='pairs'){route.last=h;pairs()}else if(h==='drill'){route.last=h;drill()}else if(h==='reidai'){route.last=h;reidai()}else if(c){if(route.last!==h||route.nextTab)tab=route.nextTab||'story';route.nextTab=null;route.last=h;chapter(c)}else{route.last='';home()}
-  const sec=h==='words'||h==='formulas'||h==='pairs'||h==='reidai'?h:['exam','mock','ft31','w4','saka'].includes(h)?'exam':(h==='drill'||c)?'drill':'home';document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===sec));
+  const sec=h==='words'||h==='formulas'||h==='reidai'?h:['exam','mock','ft31','w4','saka','pairs'].includes(h)?'exam':(h==='drill'||c)?'drill':'home';document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===sec));
   hud();scrollTo({top:0});}
 document.querySelectorAll('#gnav button').forEach(b=>b.onclick=()=>go(b.dataset.n));
 const start=()=>{window.CH.sort((a,b)=>a.no-b.no);hud();route();addEventListener('hashchange',route)};
