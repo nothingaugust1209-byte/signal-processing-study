@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>図・グラフ 出そうな順まとめ</title>
+<meta name="claude:search" content="信号処理の授業資料に出てくる図とグラフを、テストで図示・概形問題として出そうな順に並べた学習ページ。sinc関数、指数関数のスペクトル、収束領域、s平面とz平面、DFTの棒グラフなどをSVGで描き直し、描くときのポイントと理由を添えている。図をぼかして手描き練習ができる。">
+<style>
+:root{--bg:#f1f3f6;--card:#fff;--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--blue:#2563eb;--red:#dc2626;--green:#16a34a;--orange:#ea580c;--violet:#7c3aed;--fillb:rgba(37,99,235,.13);--fillr:rgba(220,38,38,.10);--fillg:rgba(22,163,74,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--card:#181b22;--ink:#e5e7eb;--sub:#9ca3af;--line:#2a2f3a;--blue:#60a5fa;--red:#f87171;--green:#4ade80;--orange:#fb923c;--violet:#a78bfa;--fillb:rgba(96,165,250,.16);--fillr:rgba(248,113,113,.13);--fillg:rgba(74,222,128,.12)}}
+:root[data-theme=dark]{--bg:#0f1115;--card:#181b22;--ink:#e5e7eb;--sub:#9ca3af;--line:#2a2f3a;--blue:#60a5fa;--red:#f87171;--green:#4ade80;--orange:#fb923c;--violet:#a78bfa;--fillb:rgba(96,165,250,.16);--fillr:rgba(248,113,113,.13);--fillg:rgba(74,222,128,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;line-height:1.7;font-size:15px}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1;min-width:200px}
+header a{color:var(--blue);text-decoration:none;font-size:14px}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer}
+button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+main{max-width:980px;margin:0 auto;padding:14px}
+.intro{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:14px;border:1px solid var(--line)}
+.intro b{color:var(--blue)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.toc a{font-size:12.5px;text-decoration:none;color:var(--ink);background:var(--bg);border-radius:999px;padding:2px 10px;border:1px solid var(--line)}
+.tier{font-weight:700;margin:22px 4px 8px;font-size:15px;color:var(--sub)}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:14px;border:1px solid var(--line)}
+.card h2{font-size:16.5px;margin:0 0 2px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rk{background:var(--blue);color:#fff;border-radius:8px;padding:0 8px;font-size:13px}
+.stars{color:#f59e0b;font-size:14px;letter-spacing:1px}
+.src{color:var(--sub);font-size:12.5px;margin-bottom:6px}
+.figs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0}
+.fig{text-align:center}
+.fig svg{width:100%;height:auto;display:block}
+.pair{display:flex;flex:1 1 100%;gap:8px;justify-content:center;align-items:center}.parr{font-size:22px;color:var(--orange);font-weight:700}
+.cap{font-size:12.5px;color:var(--sub)}
+.hidefig .figs{filter:blur(14px);opacity:.35;pointer-events:none}
+.hidefig .reveal{display:inline-block}
+.reveal{display:none;margin:4px 0}
+.pt{background:var(--fillb);border-radius:10px;padding:8px 12px;margin-top:8px}
+.pt b:first-child{color:var(--blue)}
+.why{border-left:3px solid var(--orange);padding:2px 0 2px 10px;margin-top:8px}
+.why>b:first-child{color:var(--orange)}
+.trap{background:var(--fillr);border-radius:10px;padding:6px 12px;margin-top:8px}
+ul{margin:4px 0;padding-left:20px}
+li{margin:1px 0}
+.m{font-family:"Times New Roman","Cambria Math",serif;font-style:italic;white-space:nowrap}
+svg text{font-family:"Times New Roman","Cambria Math",serif;font-size:13px;fill:var(--ink)}
+svg text.j{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;font-size:11.5px}
+svg .ax{stroke:var(--sub);stroke-width:1.2;fill:none}
+svg .gr{stroke:var(--sub);stroke-width:.8;stroke-dasharray:3 3;fill:none;opacity:.8}
+svg .c1{stroke:var(--blue);stroke-width:2.2;fill:none}
+svg .c2{stroke:var(--red);stroke-width:2.2;fill:none}
+svg .c3{stroke:var(--green);stroke-width:2.2;fill:none}
+svg .c4{stroke:var(--orange);stroke-width:2.2;fill:none}
+svg .c5{stroke:var(--violet);stroke-width:2.2;fill:none}
+svg .dash{stroke-dasharray:5 4}
+svg .thin{stroke-width:1.3}
+svg .f1{fill:var(--blue);stroke:none}
+svg .f2{fill:var(--red);stroke:none}
+svg .f3{fill:var(--green);stroke:none}
+svg .fb{fill:var(--fillb);stroke:none}
+svg .fr{fill:var(--fillr);stroke:none}
+svg .fg{fill:var(--fillg);stroke:none}
+svg .box{fill:var(--card);stroke:var(--sub);stroke-width:1.2}
+svg .tb{fill:var(--blue)} svg .tr{fill:var(--red)} svg .tg{fill:var(--green)} svg .to{fill:var(--orange)} svg .ts{fill:var(--sub)}
+.mk{fill:var(--sub)}
+footer{color:var(--sub);font-size:12px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📈 図・グラフ 出そうな順まとめ</h1>
+  <button id="hideBtn">✏️ 図を隠して練習</button>
+  <a href="./">← アプリに戻る</a>
+</header>
+<main>
+<div class="intro">
+  授業資料（01・02・03・10・11・12）に出てくる図とグラフを、<b>「図示せよ」「概形をかけ」で出そうな順</b>に並べた。前回 sinc の概形が出たから、<b>フーリエ変換のスペクトルの形</b>と、後期の主役の<b>z平面・s平面の図（極・ROC）</b>を上にしてある。<br>
+  各図の下の <b>「ここを描けば点になる」</b> が採点で見られそうなところ。<b>「なんで？」</b>はその形になる理由。上の「図を隠して練習」で図をぼかせるから、紙に描いてから答え合わせしてね。
+  <div class="toc" id="toc"></div>
+</div>
+<div id="list"></div>
+</main>
+<footer>図はすべて資料の式からこのページで描き直したもの。値の目盛りは資料の例（T=1, a=1 など）に合わせてある。</footer>
+
+<script>
+/* ===== 描画ヘルパー ===== */
+let UID=0;
+function defs(id){return `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="mk"/></marker>
+<marker id="${id}b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--blue)"/></marker>
+<marker id="${id}r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--red)"/></marker>
+<marker id="${id}g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--green)"/></marker>
+<marker id="${id}o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--orange)"/></marker></defs>`}
+const AMK={c1:'b',c2:'r',c3:'g',c4:'o'};
+const TS=s=>s.replace(/\^\{([^}]*)\}/g,'<tspan baseline-shift="super" font-size="75%">$1</tspan>');
+const SUP=s=>s.replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>');
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+// 直交座標のグラフ
+function P(o){
+  const W=o.w||360,H=o.h||210,m={l:o.ml??22,r:o.mr??24,t:o.mt??20,b:o.mb??26};
+  const id='m'+(UID++);
+  const X=x=>m.l+(x-o.xr[0])/(o.xr[1]-o.xr[0])*(W-m.l-m.r);
+  const Y=y=>H-m.b-(y-o.yr[0])/(o.yr[1]-o.yr[0])*(H-m.t-m.b);
+  let s='';
+  const f=v=>v.toFixed(1);
+  const A={X,Y,
+    axes(){
+      const y0=Y(Math.max(o.yr[0],Math.min(o.yr[1],0))), x0=X(Math.max(o.xr[0],Math.min(o.xr[1],0)));
+      s+=`<line class="ax" x1="${f(X(o.xr[0])-4)}" y1="${f(y0)}" x2="${f(W-6)}" y2="${f(y0)}" marker-end="url(#${id})"/>`;
+      s+=`<line class="ax" x1="${f(x0)}" y1="${f(Y(o.yr[0])+4)}" x2="${f(x0)}" y2="${f(8)}" marker-end="url(#${id})"/>`;
+      if(o.xl) s+=`<text x="${f(W-6)}" y="${f(y0+16)}" text-anchor="end">${o.xl}</text>`;
+      if(o.yl) s+=`<text x="${f(x0+6)}" y="14">${o.yl}</text>`;
+      return A},
+    fn(fu,cls='c1',a=o.xr[0],b=o.xr[1],n=500){
+      let d='',pen=false;
+      for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=fu(x);
+        if(!isFinite(y)){pen=false;continue}
+        const yy=Math.max(o.yr[0]-1e3,Math.min(o.yr[1]+1e3,y));
+        d+=(pen?'L':'M')+f(X(x))+','+f(Y(yy));pen=true}
+      s+=`<path class="${cls}" d="${d}"/>`;return A},
+    pl(pts,cls='c1'){s+=`<path class="${cls}" d="${pts.map((p,i)=>(i?'L':'M')+f(X(p[0]))+','+f(Y(p[1]))).join('')}"/>`;return A},
+    fillpl(pts,cls='fb'){s+=`<path class="${cls}" d="${pts.map((p,i)=>(i?'L':'M')+f(X(p[0]))+','+f(Y(p[1]))).join('')}Z"/>`;return A},
+    stem(x,y,cls='c1',dot=true){s+=`<line class="${cls} thin" x1="${f(X(x))}" y1="${f(Y(0))}" x2="${f(X(x))}" y2="${f(Y(y))}"/>`;
+      if(dot) s+=`<circle cx="${f(X(x))}" cy="${f(Y(y))}" r="3.4" class="${cls.replace(/c(\d)/,'f$1').split(' ')[0]}"/>`;return A},
+    delta(x,h,cls='c1',lab){s+=`<line class="${cls}" x1="${f(X(x))}" y1="${f(Y(0))}" x2="${f(X(x))}" y2="${f(Y(h)+2)}" marker-end="url(#${id}${AMK[cls]||''})"/>`;
+      if(lab) s+=`<text x="${f(X(x))}" y="${f(Y(h)-6)}" text-anchor="middle">${lab}</text>`;return A},
+    arrow(x1,y1,x2,y2,cls='c4'){s+=`<line class="${cls} thin" x1="${f(X(x1))}" y1="${f(Y(y1))}" x2="${f(X(x2))}" y2="${f(Y(y2))}" marker-end="url(#${id}${AMK[cls]||''})"/>`;return A},
+    t(x,y,str,anc='middle',cls=''){s+=`<text x="${f(X(x))}" y="${f(Y(y))}" text-anchor="${anc}" class="${cls}">${str}</text>`;return A},
+    tx(x,lab,dy=16){s+=`<line class="ax" x1="${f(X(x))}" y1="${f(Y(0)-3)}" x2="${f(X(x))}" y2="${f(Y(0)+3)}"/>`;
+      if(lab!=null) s+=`<text x="${f(X(x))}" y="${f(Y(0)+dy)}" text-anchor="middle">${lab}</text>`;return A},
+    ty(y,lab,x=0){s+=`<line class="ax" x1="${f(X(x)-3)}" y1="${f(Y(y))}" x2="${f(X(x)+3)}" y2="${f(Y(y))}"/>`;
+      s+=`<text x="${f(X(x)-6)}" y="${f(Y(y)+4)}" text-anchor="end">${lab}</text>`;return A},
+    hl(y,a=o.xr[0],b=o.xr[1]){s+=`<line class="gr" x1="${f(X(a))}" y1="${f(Y(y))}" x2="${f(X(b))}" y2="${f(Y(y))}"/>`;return A},
+    vl(x,a=o.yr[0],b=o.yr[1]){s+=`<line class="gr" x1="${f(X(x))}" y1="${f(Y(a))}" x2="${f(X(x))}" y2="${f(Y(b))}"/>`;return A},
+    dot(x,y,cls='f1',r=3.5){s+=`<circle cx="${f(X(x))}" cy="${f(Y(y))}" r="${r}" class="${cls}"/>`;return A},
+    odot(x,y,cls='c1',r=3.5){s+=`<circle cx="${f(X(x))}" cy="${f(Y(y))}" r="${r}" class="${cls} thin" style="fill:var(--card)"/>`;return A},
+    raw(str){s+=str;return A},
+    svg(){return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${defs(id)}${TS(s)}</svg>`}
+  };
+  return A;
+}
+
+// 複素平面（縦横同じ縮尺）
+function Z(o={}){
+  const R=o.R||2.2,S=o.size||230,id='m'+(UID++),c=S/2,k=(S/2-18)/R;
+  const X=x=>c+x*k,Y=y=>c-y*k;let s='';const f=v=>v.toFixed(1);
+  const A={
+    axes(xl='Re',yl='Im'){
+      s+=`<line class="ax" x1="6" y1="${c}" x2="${S-4}" y2="${c}" marker-end="url(#${id})"/><line class="ax" x1="${c}" y1="${S-6}" x2="${c}" y2="4" marker-end="url(#${id})"/>`;
+      s+=`<text x="${S-4}" y="${c+16}" text-anchor="end">${xl}</text><text x="${c+6}" y="14">${yl}</text>`;return A},
+    circle(r,cls='c3',dash=false){s+=`<circle cx="${c}" cy="${c}" r="${f(r*k)}" class="${cls} thin ${dash?'dash':''}"/>`;return A},
+    disk(r,cls='fb'){s+=`<circle cx="${c}" cy="${c}" r="${f(r*k)}" class="${cls}"/>`;return A},
+    outside(r,cls='fb'){const rr=r*k;s+=`<path fill-rule="evenodd" class="${cls}" d="M0,0H${S}V${S}H0Z M${f(c+rr)},${c} A${f(rr)},${f(rr)} 0 1,0 ${f(c-rr)},${c} A${f(rr)},${f(rr)} 0 1,0 ${f(c+rr)},${c}Z"/>`;return A},
+    ring(r1,r2,cls='fb'){const a=r1*k,b=r2*k;s+=`<path fill-rule="evenodd" class="${cls}" d="M${f(c+b)},${c} A${f(b)},${f(b)} 0 1,0 ${f(c-b)},${c} A${f(b)},${f(b)} 0 1,0 ${f(c+b)},${c}Z M${f(c+a)},${c} A${f(a)},${f(a)} 0 1,0 ${f(c-a)},${c} A${f(a)},${f(a)} 0 1,0 ${f(c+a)},${c}Z"/>`;return A},
+    pole(x,y=0,cls='c2'){const px=X(x),py=Y(y);s+=`<path class="${cls}" style="stroke-width:2.4" d="M${f(px-5)},${f(py-5)}L${f(px+5)},${f(py+5)}M${f(px-5)},${f(py+5)}L${f(px+5)},${f(py-5)}"/>`;return A},
+    zero(x,y=0,cls='c1'){s+=`<circle cx="${f(X(x))}" cy="${f(Y(y))}" r="5" class="${cls}" style="fill:var(--card)"/>`;return A},
+    t(x,y,str,anc='middle',cls=''){s+=`<text x="${f(X(x))}" y="${f(Y(y))}" text-anchor="${anc}" class="${cls}">${str}</text>`;return A},
+    line(x1,y1,x2,y2,cls='c4',arrow=false){s+=`<line class="${cls} thin" x1="${f(X(x1))}" y1="${f(Y(y1))}" x2="${f(X(x2))}" y2="${f(Y(y2))}" ${arrow?`marker-end="url(#${id}${AMK[cls]||''})"`:''}/>`;return A},
+    rect(x1,y1,x2,y2,cls='fb'){s+=`<rect x="${f(X(Math.min(x1,x2)))}" y="${f(Y(Math.max(y1,y2)))}" width="${f(Math.abs(x2-x1)*k)}" height="${f(Math.abs(y2-y1)*k)}" class="${cls}"/>`;return A},
+    arc(r,a1,a2,cls='c3'){const p=a=>[X(r*Math.cos(a)),Y(r*Math.sin(a))];const [x1,y1]=p(a1),[x2,y2]=p(a2);s+=`<path class="${cls}" d="M${f(x1)},${f(y1)} A${f(r*k)},${f(r*k)} 0 ${a2-a1>Math.PI?1:0},0 ${f(x2)},${f(y2)}" marker-end="url(#${id}${AMK[cls]||''})"/>`;return A},
+    dot(x,y,cls='f1',r=3.5){s+=`<circle cx="${f(X(x))}" cy="${f(Y(y))}" r="${r}" class="${cls}"/>`;return A},
+    raw(str){s+=str;return A},
+    svg(){return `<svg viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg">${defs(id)}${TS(s)}</svg>`}
+  };return A;
+}
+// ブロック図
+function B(W,H,items){const id='m'+(UID++);let s='';
+  for(const it of items){
+    if(it.box){const [x,y,w,h]=it.box;s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" class="box" ${it.st?`style="${it.st}"`:''}/>`;
+      (it.txt||[]).forEach((t,i,a)=>{s+=`<text class="j" x="${x+w/2}" y="${y+h/2+5+(i-(a.length-1)/2)*15}" text-anchor="middle" ${i==0&&it.tc?`style="fill:${it.tc};font-weight:700"`:''}>${t}</text>`})}
+    if(it.ar){const [x1,y1,x2,y2]=it.ar;s+=`<line class="ax" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#${id})"/>`;
+      if(it.lab) s+=`<text class="j" x="${(x1+x2)/2+(it.dx||0)}" y="${(y1+y2)/2+(it.dy||-5)}" text-anchor="middle" ${it.lc?`style="fill:${it.lc}"`:''}>${it.lab}</text>`}
+    if(it.tx){const [x,y,t]=it.tx;s+=`<text class="${it.cls||'j'}" x="${x}" y="${y}" text-anchor="${it.anc||'middle'}">${t}</text>`}
+    if(it.raw) s+=it.raw;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${defs(id)}${TS(s)}</svg>`}
+
+const PI=Math.PI, sinc=x=>Math.abs(x)<1e-9?1:Math.sin(x)/x;
+const fig=(svg,cap)=>{const w=+((svg.match(/viewBox="0 0 (\d+)/)||[])[1]||300);return `<div class="fig" style="flex:1 1 ${Math.round(w*.75)}px;max-width:${Math.round(w*1.2)}px">${svg}${cap?`<div class="cap">${cap}</div>`:''}</div>`};
+const m=t=>`<span class="m">${t}</span>`;
+
+/* ===== カード定義（出そうな順） ===== */
+const CARDS=[];
+function card(o){CARDS.push(o)}
+
+/* 1 矩形パルス→sinc */
+card({tier:'S',title:'矩形パルスのフーリエ変換（sinc関数）',st:5,src:'資料10 p.30〜32, p.36〜37 ／ 前回テストで出題（sincの概形）',
+figs:()=>{
+  const a=P({xr:[-1.3,1.3],yr:[-.25,1.35],xl:'t',yl:'f(t)',w:300}).axes();
+  a.pl([[-1.3,0],[-.5,0],[-.5,1],[.5,1],[.5,0],[1.3,0]],'c1').tx(-.5,'−T/2').tx(.5,'T/2').ty(1,'1').vl(-.5,0,1).vl(.5,0,1);
+  const b=P({xr:[-7*PI,7*PI],yr:[-.35,1.25],xl:'ω',yl:'F(ω)',w:400});b.axes();
+  b.fn(w=>Math.abs(2*Math.sin(w/2)/w||1),'c4 dash thin');
+  b.fn(w=>sinc(w/2),'c1');
+  [-6,-4,-2,2,4,6].forEach(k=>b.tx(k*PI,(k<0?'−':'')+Math.abs(k)+'π/T',k%4==0?28:16));
+  b.ty(1,'T',0).hl(1,-2*PI,2*PI).t(3.2*PI,.62,'|F(ω)|（振幅）','start','to').t(-.3*PI,.4,'F(ω)','end','tb');
+  const c=P({xr:[-4.3*PI,4.3*PI],yr:[-.3,1.2],xl:'x',yl:'sinc x',w:400}).axes();
+  c.fn(sinc,'c3');[-4,-3,-2,-1,1,2,3,4].forEach(k=>c.tx(k*PI,(k<0?'−':'')+(Math.abs(k)==1?'':Math.abs(k))+'π'));c.ty(1,'1');
+  return fig(a.svg(),'① 高さ1・幅Tの矩形パルス')+fig(b.svg(),'② F(ω) = T·sinc(ωT/2)（青）。振幅スペクトル |F(ω)| は負の山を上に折り返す（橙の点線）')+fig(c.svg(),'③ sinc関数そのもの：sinc x = sin x / x');},
+pt:[`真ん中の山の高さ = ${m('T')}（= 矩形の面積）。sinc x そのものなら高さ 1`,
+ `ゼロ点は ${m('ω = ±2π/T, ±4π/T, …')}（等間隔 ${m('2π/T')}）。sinc x なら ${m('x = ±π, ±2π, …')}`,
+ `真ん中の山だけ幅が2倍（${m('−2π/T')} 〜 ${m('2π/T')}）、外側の山は交互に負・正で、だんだん小さくなる`,
+ `左右対称（偶関数）。縦軸に ${m('F(ω)')}・横軸に ${m('ω')} を必ず書く`],
+why:`${m('F(ω) = 2 sin(ωT/2) / ω')}。<br>・ゼロ点：分子の ${m('sin(ωT/2) = 0')} になるのは ${m('ωT/2 = kπ')}、つまり ${m('ω = 2kπ/T')}（ただし k = 0 は除く。分母も0になるから）。<br>・高さT：ω→0 では ${m('sin(ωT/2) ≈ ωT/2')}（小さい角では sin θ ≈ θ）なので ${m('2·(ωT/2)/ω = T')}。<br>・小さくなる理由：sin は −1〜1 を行き来するだけなのに、分母の ω がどんどん大きくなるから、振れ幅が ${m('1/ω')} で縮む。`,
+trap:`幅を ${m('2T')} にすると、ゼロ点は ${m('π/T')} 間隔に縮み、高さは ${m('2T')} に伸びる（下の「幅Tと2T」のカード）。「時間で広い ⇔ 周波数で狭い」。`});
+
+/* 2 e^{-at}u(t) */
+card({tier:'S',title:'e^{−at}u(t) の波形と振幅・位相スペクトル',st:5,src:'資料10 p.25〜26 ／ 表3.1 の1行目 ／ ch0 例題0-1',
+figs:()=>{
+  const a=P({xr:[-1,4],yr:[-.15,1.2],xl:'t',yl:'e^{−at}u(t)',w:300}).axes();
+  a.pl([[-1,0],[0,0]],'c1').fn(t=>Math.exp(-t),'c1',0,4).ty(1,'1').tx(1,'1/a').hl(Math.exp(-1),0,1).vl(1,0,Math.exp(-1)).t(1.15,.45,'1/e ≒ 0.37','start','ts');
+  a.dot(0,1,'f1').odot(0,0,'c1');
+  const b=P({xr:[-5,5],yr:[-.1,1.2],xl:'ω',yl:'|F(ω)|',w:330}).axes();
+  b.fn(w=>1/Math.sqrt(1+w*w),'c1').ty(1,'1/a').tx(-1,'−a').tx(1,'a').hl(1/Math.SQRT2,-1,1).vl(1,0,1/Math.SQRT2).vl(-1,0,1/Math.SQRT2).t(1.3,.78,'1/(√2·a)','start','ts');
+  const c=P({xr:[-6,6],yr:[-1.9,1.9],xl:'ω',yl:'θ(ω)',w:330}).axes();
+  c.fn(w=>-Math.atan(w),'c2').hl(PI/2).hl(-PI/2).t(-6,PI/2+.15,'π/2','start').t(6,-PI/2-.3,'−π/2','end').tx(1,'a',-6).hl(-PI/4,0,1).vl(1,-PI/4,0).t(1.3,-.75,'−π/4','start','ts');
+  return fig(a.svg(),'① 時間波形（a>0）：t=0で1、そこから減衰')+fig(b.svg(),'② 振幅 |F(ω)| = 1/√(a²+ω²)')+fig(c.svg(),'③ 位相 θ(ω) = −tan⁻¹(ω/a)');},
+pt:[`振幅：${m('ω=0')} で最大 ${m('1/a')}、左右対称のつりがね形で 0 に近づく（でも0にはならない）`,
+ `位相：原点を通る右下がり。${m('ω→+∞')} で ${m('−π/2')}、${m('ω→−∞')} で ${m('+π/2')} に近づく（点線の漸近線を書く）`,
+ `時間波形は ${m('t<0')} で 0（u(t) のせい）、${m('t=0')} で 1 にジャンプ`],
+why:`${m('F(ω) = 1/(a+jω)')}。<br>・振幅：複素数 ${m('a+jω')} の大きさは ${m('√(a²+ω²)')}（実部²＋虚部²のルート）。分母にあるから ${m('1/√(a²+ω²)')}。ω=0 で ${m('1/√(a²) = 1/a')}。<br>・位相：${m('a+jω')} の角度は ${m('tan⁻¹(ω/a)')}。分母にある複素数の角度は「引かれる」ので ${m('−tan⁻¹(ω/a)')}。ω→∞ で ${m('tan⁻¹ → π/2')} だから ${m('−π/2')}。`,
+trap:`振幅は偶関数（左右対称）、位相は奇関数（原点対称）。この組み合わせは「実数信号のスペクトル」の共通ルール。`});
+
+/* 3 ROC 4パターン */
+card({tier:'S',title:'信号の形と収束領域（ROC）の4パターン',st:5,src:'資料02 p.31〜34 ／ 資料03 p.4',
+figs:()=>{
+  const mk=(fn,cap,post)=>{const z=Z({R:2.2,size:200});fn(z);z.axes().circle(1,'c3');if(post)post(z);return fig(z.svg(),cap)};
+  return mk(z=>{z.outside(1.4);z.circle(1.4,'c2',true);z.pole(1.4).t(1.55,-.35,'Rx−','start','tr')},'右側信号：|z| > Rx−（一番外の極の外側）')+
+   mk(z=>{z.disk(1.4);z.circle(1.4,'c2',true);z.pole(1.4).t(1.55,-.35,'Rx+','start','tr')},'左側信号：|z| < Rx+（一番内の極の内側）')+
+   mk(z=>{z.ring(.6,1.6);z.circle(.6,'c2',true);z.circle(1.6,'c2',true);z.pole(.6);z.pole(-1.6)},'両側信号：Rx− < |z| < Rx+（ドーナツ）')+
+   mk(z=>{z.rect(-3,-3,3,3)},'有限長信号：0 < |z| < ∞（原点・無限遠点を除く全体）',z=>z.raw(`<circle cx="100" cy="100" r="5" class="c2 thin" style="fill:var(--card)"/>`));},
+pt:[`網掛け＝ROC、赤い点線の円＝極の位置で決まる境界、緑の円＝単位円 ${m('|z|=1')}`,
+ `境界の円そのもの（極がある円）は ROC に含めない → 点線で描く`,
+ `右側（n が大きい方に続く信号）→ 外側、左側 → 内側、両側 → ドーナツ、有限長 → ほぼ全部`],
+why:`ROC は ${m('|z|')} だけで決まる（${m('|z⁻ⁿ| = rⁿ')} で角度 ω に関係ないから）→ 必ず「原点中心の円」で区切られる。<br>右側信号 ${m('aⁿu[n]')} は ${m('Σ(az⁻¹)ⁿ')} の等比級数で、公比 ${m('|az⁻¹|<1')} のとき収束 ⇔ ${m('|z|>|a|')} だから外側。左側は逆に ${m('|a⁻¹z|<1')} ⇔ ${m('|z|<|a|')} で内側。`});
+
+/* 4 極零点 */
+card({tier:'S',title:'極・零点の配置図とROC（例題で図示）',st:5,src:'資料02 p.24, p.36（例題7）／ 資料03 p.25〜27（例題4・5）',
+figs:()=>{
+  const z1=Z({R:2.2,size:210});z1.outside(1);z1.axes().circle(1,'c3').zero(0).pole(1).pole(.5).t(1.05,-.3,'1','start').t(.5,-.3,'0.5').t(0,.3,'0','middle','tb');
+  const z2=Z({R:2.2,size:210});z2.ring(.5,1);z2.axes().circle(1,'c3').zero(0).pole(1).pole(.5).t(1.05,-.3,'1','start').t(.5,-.3,'0.5');
+  const z3=Z({R:3.6,size:210});z3.ring(.5,3);z3.axes().circle(1,'c3').circle(.5,'c2',true).circle(3,'c2',true).pole(.5).pole(3).t(3,-.45,'3').t(.45,.55,'½','start').t(-.75,-1.35,'単位円 |z|=1','middle','j tg');
+  return fig(z1.svg(),'例題4：X(z)=z/((z−1)(z−0.5))、|z|>1<br>零点 z=0（○）、極 z=1, 0.5（×）→ 右側信号')+fig(z2.svg(),'例題5：同じX(z)で 0.5<|z|<1 → 両側信号')+fig(z3.svg(),'資料02 例題7：(½)ⁿu[n] − 3ⁿu[−n−1]<br>ROC：½ < |z| < 3（単位円を含む→DTFTも存在）');},
+pt:[`極 = 分母が0になる点 → ×、零点 = 分子が0になる点 → ○、で描く`,
+ `値（0.5、1、3 など）を軸に書く。単位円 ${m('|z|=1')} も描いて、ROCが単位円を含むかが一目で分かるように`,
+ `ROC は極を「またがない」。極のある円が境界になる`],
+why:`${m('X(z)=z/((z−1)(z−0.5))')} で、分子 ${m('z=0')} → 零点。分母 ${m('(z−1)(z−0.5)=0')} → ${m('z=1, 0.5')} が極。<br>極の上では X(z) が ∞ になる（0で割る）から、そこは絶対に収束しない → ROC の境界になる。<br>例題7は「右側の項は ${m('|z|>1/2')}」「左側の項は ${m('|z|<3')}」の両方を満たす範囲＝共通部分でドーナツ。`});
+
+/* 5 s平面 */
+card({tier:'S',title:'s平面と σ の意味（減衰・持続・発散）',st:4,src:'資料01 p.22〜24, p.37',
+figs:()=>{
+  const z=Z({R:2,size:220});z.rect(-2.3,-2.3,0,2.3,'fb');z.rect(0,-2.3,2.3,2.3,'fr');z.axes('σ','jω');
+  z.pole(-1,1).pole(-1,-1).pole(1,.8).pole(1,-.8).t(-1.1,-1.75,'左半平面 σ<0','middle','j tb').t(-1.1,-2.05,'安定（減衰）','middle','j tb').t(1.1,-1.75,'右半平面 σ>0','middle','j tr').t(1.1,-2.05,'不安定（発散）','middle','j tr').t(.08,1.75,'虚軸 σ=0','start','j tg');
+  const w=(sg,cls,cap,yr)=>{const p=P({xr:[0,6],yr:[-yr,yr],xl:'t',w:220,h:140});p.axes().fn(t=>Math.exp(sg*t)*Math.cos(4*t),cls);if(sg!=0){p.fn(t=>Math.exp(sg*t),'gr').fn(t=>-Math.exp(sg*t),'gr')}return fig(p.svg(),cap)};
+  return fig(z.svg(),'s = σ + jω：横軸 σ（実部）、縦軸 jω（虚部）')+w(-.45,'c1','σ<0：減衰振動',1.2)+w(0,'c3','σ=0：持続振動',1.2)+w(.3,'c2','σ>0：発散振動',6.5);},
+pt:[`横軸 ${m('σ')}、縦軸 ${m('jω')} を書く。左半平面＝安定、右半平面＝不安定、虚軸＝フーリエ変換（σ=0）`,
+ `波形は「包絡線 ${m('e^{σt}')}（点線）」の中で振動するように描く`],
+why:`${m('e^{st} = e^{σt}·e^{jωt}')}。${m('e^{jωt}')} は大きさ1でぐるぐる回るだけ（振動）。大きさを決めるのは ${m('e^{σt}')}：σ<0 なら t とともに 0 へ（減衰）、σ=0 なら 1 のまま（持続）、σ>0 なら ∞ へ（発散）。<br>極 ${m('s=p')} の応答は ${m('e^{pt}')} の形なので、極が左にあれば減衰＝安定。`});
+
+/* 6 s→z 写像 */
+card({tier:'S',title:'s平面 → z平面の対応（z = e^{sT}）',st:4,src:'資料01 p.40〜43 ／ 資料01 レポート問題4',
+figs:()=>{
+  const s=Z({R:2,size:200});s.rect(-2.3,-2.3,0,2.3,'fb');s.axes('σ','jω');s.line(0,-1.9,0,1.9,'c3');s.t(-1,0.3,'左半平面','middle','j tb').t(.12,-1.6,'虚軸','start','j tg').t(1,.3,'右半平面','middle','j tr');
+  const z=Z({R:2,size:200});z.disk(1);z.axes().circle(1,'c3').dot(1,0,'f3').t(1.1,.15,'z=1','start').t(0,-.45,'内側','middle','j tb').t(1.35,1.45,'外側','middle','j tr').t(0,-1.3,'単位円 |z|=1','middle','j tg');
+  return fig(s.svg(),'s平面')+fig(B(90,200,[{ar:[10,100,80,100],lab:'z = e^{sT}',dy:-8}]),'')+fig(z.svg(),'z平面');},
+pt:[`虚軸（σ=0）→ 単位円 ${m('|z|=1')}`,`左半平面（σ<0）→ 単位円の内側 ${m('|z|<1')}`,`右半平面（σ>0）→ 単位円の外側 ${m('|z|>1')}`,`原点 s=0 → ${m('z=1')}（直流）`],
+why:`${m('z = e^{(σ+jω)T} = e^{σT}·e^{jωT}')}。大きさ ${m('|z| = e^{σT}')} は σ だけで決まり、角度 ${m('∠z = ωT')} は ω だけで決まる。<br>σ=0 → ${m('e⁰=1')} で ${m('|z|=1')}。σ<0 → ${m('e^{負}<1')} で内側。σ>0 → 1より大きいから外側。<br>だから「連続：極が左半平面で安定」⇔「離散：極が単位円の内側で安定」。`});
+
+/* 7 z平面と単位円 */
+card({tier:'S',title:'z平面と単位円（DTFT は単位円を一周）',st:4,src:'資料02 p.16〜18 ／ 資料11 p.40〜41',
+figs:()=>{
+  const z=Z({R:1.7,size:240});z.axes().circle(1,'c2');z.line(0,0,.707,.707,'c2');z.dot(.707,.707,'f2').t(.8,.85,'z = re^{jω}','start').dot(1,0,'f1').dot(-1,0,'f1').t(1.12,.1,'z=1','start').t(1,-.3,'ω=0（直流）','middle','j tb').t(-1.12,.1,'z=−1','end').t(-1,-.3,'ω=π（最高周波数）','middle','j tb').t(.42,.12,'ω','start').t(.33,.5,'r','end');
+  const z2=Z({R:1.7,size:240});z2.axes().circle(1,'ax');z2.arc(1,0.02,2*PI-.25,'c3');z2.t(0,1.35,'ω：0 → 2π で一周','middle','j tg').t(0,-1.4,'z = e^{jω} 上の z変換 = DTFT','middle','j');
+  return fig(z.svg(),'単位円 |z|=1（r=1）')+fig(z2.svg(),'DTFT は単位円の上を一周スキャンしたもの');},
+pt:[`単位円に ${m('z=1')}（ω=0、直流）と ${m('z=−1')}（ω=π、ナイキスト周波数）を書き込む`,`${m('z=re^{jω}')}：原点からの距離が ${m('r=|z|')}、実軸からの角度が ${m('ω')}`,`DTFT ＝ ${m('z=e^{jω}')}（r=1）を代入した z変換 → 単位円を反時計回りに一周`],
+why:`DTFT の ${m('X(e^{jω})')} は周期 2π。角度 ω が 2π 増えると単位円上の同じ点に戻るから。${m('X(e^{jω})')} と書くのはこの「単位円の上の z」を強調するため。`});
+
+/* 8 ROCと安定性 */
+card({tier:'S',title:'ROC と安定性・因果性',st:4,src:'資料02 p.37〜38',
+figs:()=>{
+  const a=Z({R:2,size:210});a.outside(.75);a.axes().circle(1,'c3').circle(.75,'c2',true).pole(.75*Math.cos(.6),.75*Math.sin(.6)).pole(.75*Math.cos(-.6),.75*Math.sin(-.6)).pole(-.4,0).t(0,-1.55,'極が単位円の内側','middle','j tr');
+  const b=Z({R:2,size:210});b.outside(1.5);b.axes().circle(1,'c3').circle(1.5,'c2',true).pole(1.5*Math.cos(.5),1.5*Math.sin(.5)).pole(1.5*Math.cos(-.5),1.5*Math.sin(-.5)).t(0,-1.8,'極が単位円の外側','middle','j tr');
+  return fig(a.svg(),'安定：ROC が単位円を含む')+fig(b.svg(),'不安定：ROC が単位円を含まない');},
+pt:[`安定 ⇔ ROC が単位円 ${m('|z|=1')} を含む`,`因果的 ⇔ ROC が一番外側の極の外側`,`因果的かつ安定 ⇔ すべての極が単位円の内側`],
+why:`安定（BIBO）の条件 ${m('Σ|h[n]|<∞')} は、z変換の式で ${m('|z|=1')} とおいたときに収束することと同じ。だから「単位円が ROC に入っているか」で判定できる。<br>因果的な h[n] は右側信号 → ROC は外側。外側のROCが単位円を含むには、極が全部単位円より内側にないといけない。`});
+
+/* 9 基本信号 */
+card({tier:'A',title:'基本信号の形（δ・u・aⁿu[n]・左側信号）',st:4,src:'資料01 p.19〜20 ／ 資料02 p.11, p.20〜27',
+figs:()=>{
+  const d=P({xr:[-2,3],yr:[-.2,1.3],xl:'t',yl:'δ(t)',w:200,h:150}).axes().delta(0,1,'c1').t(.25,1.05,'面積1','start','j');
+  const u=P({xr:[-2,3],yr:[-.2,1.3],xl:'t',yl:'u(t)',w:200,h:150}).axes().pl([[-2,0],[0,0]],'c1').pl([[0,1],[3,1]],'c1').ty(1,'1').dot(0,1).odot(0,0);
+  const dn=P({xr:[-3.5,4.5],yr:[-.2,1.3],xl:'n',yl:'δ[n]',w:200,h:150}).axes();for(let n=-3;n<=4;n++)dn.stem(n,n==0?1:0);dn.ty(1,'1');
+  const un=P({xr:[-3.5,6.5],yr:[-.2,1.3],xl:'n',yl:'u[n]',w:200,h:150}).axes();for(let n=-3;n<=6;n++)un.stem(n,n>=0?1:0);
+  const an=P({xr:[-2.5,7.5],yr:[-.2,1.3],xl:'n',yl:'aⁿu[n]',w:220,h:150}).axes();for(let n=-2;n<=7;n++)an.stem(n,n>=0?Math.pow(.7,n):0,'c1');an.t(4.5,.85,'0&lt;a&lt;1：減衰','middle','j');
+  const ag=P({xr:[-2.5,7.5],yr:[-.3,5],xl:'n',yl:'2ⁿu[n]',w:220,h:150}).axes();for(let n=-2;n<=7;n++)ag.stem(n,n>=0?Math.min(Math.pow(2,n),4.6):0,'c2');ag.t(-2.3,3.8,'a>1：発散','start','j');
+  const lf=P({xr:[-8.5,3.5],yr:[-1.3,.3],xl:'n',yl:'−aⁿu[−n−1]',w:240,h:150,mt:24}).axes();for(let n=-8;n<=3;n++)lf.stem(n,n<=-1?-Math.pow(1.4,n):0,'c1');lf.tx(-1,'−1',-6);
+  return fig(d.svg(),'単位インパルス δ(t)：矢印で描く')+fig(u.svg(),'単位ステップ u(t)')+fig(dn.svg(),'δ[n]：n=0だけ1')+fig(un.svg(),'u[n]：n≥0で1')+fig(an.svg(),'右側信号 aⁿu[n]（0&lt;a&lt;1）')+fig(ag.svg(),'発散する 2ⁿu[n]：DTFTは無いが z変換はある')+fig(lf.svg(),'左側信号 −aⁿu[−n−1]（a>1）：n≤−1だけ');},
+pt:[`連続時間 → 線でつなぐ、離散時間 → 棒＋●（ステム）で描く`,`δ(t) は高さ∞なので「矢印」で描き、横に「面積1」`,`左側信号 ${m('u[−n−1]')} は ${m('n ≤ −1')} で1、${m('n ≥ 0')} で0`],
+why:`${m('u[−n−1]')}：中身 ${m('−n−1 ≥ 0')} のとき1 → ${m('n ≤ −1')}。だから n=−1 から左（過去）にだけ値がある。`});
+
+/* 10 線スペクトル */
+card({tier:'A',title:'δ・定数・cos のフーリエ変換（線スペクトル）',st:4,src:'資料10 p.27〜29 ／ 表3.1 の6〜10行目',
+figs:()=>{
+  const a=P({xr:[-3,3],yr:[-.2,1.4],xl:'t',yl:'δ(t)',w:200,h:150}).axes().delta(0,1,'c1');
+  const a2=P({xr:[-3,3],yr:[-.2,1.4],xl:'ω',yl:'F(ω)',w:200,h:150}).axes().pl([[-3,1],[3,1]],'c2').ty(1,'1');
+  const b=P({xr:[-3,3],yr:[-.2,1.4],xl:'t',yl:'f(t)=1',w:200,h:150}).axes().pl([[-3,1],[3,1]],'c1').ty(1,'1');
+  const b2=P({xr:[-3,3],yr:[-.2,1.4],xl:'ω',yl:'F(ω)',w:200,h:150}).axes().delta(0,1,'c2','2πδ(ω)');
+  const c=P({xr:[-6.5,6.5],yr:[-1.3,1.4],xl:'t',yl:'cos ω₀t',w:220,h:150}).axes().fn(t=>Math.cos(1.5*t),'c1');
+  const c2=P({xr:[-3,3],yr:[-.2,1.4],xl:'ω',yl:'F(ω)',w:220,h:150}).axes().delta(-1.5,1,'c2','π').delta(1.5,1,'c2','π').tx(-1.5,'−ω₀').tx(1.5,'ω₀');
+  const pr=(x,y)=>`<div class="pair">${x}<div class="parr">⇔</div>${y}</div>`;return pr(fig(a.svg(),'δ(t)'),fig(a2.svg(),'1（全部の周波数が同じ強さ）'))+pr(fig(b.svg(),'1（直流）'),fig(b2.svg(),'2πδ(ω)（ω=0だけ）'))+pr(fig(c.svg(),'cos ω₀t'),fig(c2.svg(),'π[δ(ω−ω₀)+δ(ω+ω₀)]'));},
+pt:[`δ(t)（一瞬）⇔ 平らな1（全周波数）。定数1（ずっと同じ）⇔ ω=0 の矢印1本。「時間で狭い ⇔ 周波数で広い」の極端な例`,`cos ω₀t は ${m('±ω₀')} に矢印2本、高さ（強さ）π を書く`],
+why:`${m('cos ω₀t = (e^{jω₀t}+e^{−jω₀t})/2')}（オイラーの公式）。${m('e^{jω₀t} ↔ 2πδ(ω−ω₀)')} だから、半分ずつで ${m('π δ(ω−ω₀) + π δ(ω+ω₀)')}。<br>sin ω₀t は ${m('jπ[δ(ω+ω₀) − δ(ω−ω₀)]')} で虚数になる（向きが逆の矢印）。`});
+
+/* 11 幅T vs 2T */
+card({tier:'A',title:'矩形の幅 T と 2T のスペクトル比較',st:4,src:'資料10 p.37',
+figs:()=>{
+  const a=P({xr:[-1.3,1.3],yr:[-.2,1.3],xl:'t',w:280,h:170}).axes().pl([[-1.3,0],[-.5,0],[-.5,1],[.5,1],[.5,0],[1.3,0]],'c1').pl([[-1.3,0],[-1,0],[-1,1],[1,1],[1,0],[1.3,0]],'c2 dash').tx(-.5,'−T/2').tx(.5,'T/2').tx(-1,'−T').tx(1,'T');
+  const b=P({xr:[-5*PI,5*PI],yr:[-.55,2.3],xl:'ω',w:400,h:200}).axes().fn(w=>sinc(w/2),'c1').fn(w=>2*sinc(w),'c2').tx(2*PI,'2π/T').tx(PI,'π/T',28).tx(4*PI,'4π/T').ty(1,'T').ty(2,'2T');
+  return fig(a.svg(),'幅T（青）と幅2T（赤）')+fig(b.svg(),'幅が広い（赤）ほどスペクトルは高く・細くなる');},
+pt:[`幅2倍 → 山の高さ2倍、ゼロ点の間隔は半分（${m('2π/T → π/T')}）`,`「時間で広いほど、周波数で狭い」と一言添える`],
+why:`幅2Tの矩形は ${m('F(ω)=2T·sinc(ωT)')}（Tのところを2Tに置き換え）。ゼロ点は ${m('ωT=kπ')} → ${m('ω=kπ/T')} で半分の間隔。高さは面積 = 2T。相似性 ${m('f(at) ↔ (1/|a|)F(ω/a)')} の具体例。`});
+
+/* 12 DFT */
+card({tier:'A',title:'DFT の結果をグラフにする（例題1・例題2）',st:4,src:'資料11 p.20〜26',
+figs:()=>{
+  const x1=P({xr:[-.7,7.7],yr:[-.2,1.3],xl:'n',yl:'x[n]',w:240,h:150}).axes();for(let n=0;n<8;n++){x1.stem(n,n<4?1:0);x1.tx(n,n)}
+  const X1=P({xr:[-.7,7.7],yr:[-.3,4.6],xl:'k',yl:'|X[k]|',w:260,h:170}).axes();
+  for(let k=0;k<8;k++){const v=k==0?4:Math.abs(Math.sin(PI*k/2)/Math.sin(PI*k/8));X1.stem(k,v,'c2');X1.tx(k,k);if(v>.1)X1.t(k,v+.3,v.toFixed(k==0?0:2))}
+  const x2=P({xr:[-.7,7.7],yr:[-1.3,1.3],xl:'n',yl:'x[n]',w:240,h:150}).axes();x2.fn(t=>Math.cos(PI*t/4),'gr',0,7.5);for(let n=0;n<8;n++)x2.stem(n,Math.cos(PI*n/4));
+  const X2=P({xr:[-.7,7.7],yr:[-.3,4.6],xl:'k',yl:'X[k]',w:260,h:170}).axes();for(let k=0;k<8;k++){X2.stem(k,(k==1||k==7)?4:0,'c2');X2.tx(k,k)}X2.t(1,4.3,'4').t(7,4.3,'4');
+  return fig(x1.svg(),'例題1：x[n]=1（0≤n≤3）、0（4≤n≤7）、N=8')+fig(X1.svg(),'|X[k]| = |sin(πk/2) / sin(πk/8)|')+fig(x2.svg(),'例題2：x[n]=cos(2π·1000·n/8000)、N=8（ちょうど1周期）')+fig(X2.svg(),'X[1]=X[7]=4（=N/2）、ほかは0');},
+pt:[`DFT は k=0〜N−1 の${m('N')}本の棒で描く（連続な線にしない）`,`例題1：${m('X[0]=4')}（データの合計）、k が偶数（2,4,6）は0、${m('|X[1]|=|X[7]|≒2.61')}、${m('|X[3]|=|X[5]|≒1.08')}`,`例題2：${m('k=1')} と ${m('k=7')} にだけ高さ4。左右対称 ${m('|X[N−k]|=|X[k]|')}`],
+why:`例題1：${m('X[0]=Σx[n]=1+1+1+1=4')}。k が偶数だと分子 ${m('sin(πk/2)=sin(π·整数)=0')}。k=1：${m('1/sin(π/8)=1/0.383≒2.61')}。<br>例題2：cos がちょうど1周期ぶん入っているので、k=1（1周期の周波数）に全部集まる。k=7 は N−1 で「実数信号の対称性」${m('X[N−k]=X*[k]')} の鏡うつし（エイリアス）。N=10 にすると1周期の整数倍で切れず、全部のkに少しずつ値が漏れる（資料11 p.26）。`});
+
+/* 13 フーリエ級数 */
+card({tier:'A',title:'矩形波のフーリエ級数（部分和とギブス現象）',st:3,src:'資料10 p.6, p.9, p.13',
+figs:()=>{
+  const sq=t=>{const u=((t%(2*PI))+3*PI)%(2*PI)-PI;return Math.abs(u)<PI/2?1:0};
+  const fs=(N)=>t=>{let s=.5;for(let k=1;k<=N;k+=2)s+=2/PI*Math.pow(-1,(k-1)/2)*Math.cos(k*t)/k;return s};
+  const a=P({xr:[-2*PI,2*PI],yr:[-.3,1.35],xl:'t',yl:'f(t)',w:420,h:210}).axes();
+  a.fn(sq,'gr',-2*PI,2*PI,2000).fn(fs(1),'c3 thin').fn(fs(3),'c4 thin').fn(fs(19),'c1');
+  a.tx(-PI/2,'−π/2').tx(PI/2,'π/2').tx(PI,'π',28).tx(-PI,'−π',28).ty(1,'1').hl(.5,-2*PI,2*PI).t(-2*PI+.1,.56,'a₀=1/2','start','ts');
+  return fig(a.svg(),'灰点線：元の矩形波（高さ1、周期2π）／緑：n=1まで／橙：n=3まで／青：n=19まで');},
+pt:[`元の矩形波：${m('|t|<π/2')} で1、周期 ${m('T₀=2π')}`,`直流成分 ${m('a₀=1/2')}（平均の高さ）を中心に振動する`,`項を増やすほど矩形に近づくが、角（不連続点）の近くに約9%の「ツノ」が残る（ギブス現象）`],
+why:`${m('f(t)=1/2+(2/π)(cos t − (1/3)cos 3t + (1/5)cos 5t − …)')}。偶関数なので sin の項（bₙ）は0、偶数次の aₙ も ${m('sin(nπ/2)=0')} で消える。n=1 だけだと cos 1本の波、足すほど角がとがっていく。`});
+
+/* 14 双対 */
+card({tier:'A',title:'双対性：sinc ⇔ 周波数の矩形',st:3,src:'資料10 p.36',
+figs:()=>{
+  const a=P({xr:[-4.5,4.5],yr:[-.3,1.25],xl:'t',yl:'f(t)',w:300,h:170}).axes().fn(t=>sinc(PI*t),'c1');[-3,-2,-1,1,2,3].forEach(k=>a.tx(k,k));a.ty(1,'1',0);
+  const b=P({xr:[-2*PI,2*PI],yr:[-.2,1.3],xl:'ω',yl:'F(ω)',w:300,h:170}).axes().pl([[-2*PI,0],[-PI,0],[-PI,1],[PI,1],[PI,0],[2*PI,0]],'c2').tx(-PI,'−π').tx(PI,'π').ty(1,'1');
+  return fig(a.svg(),'f(t) = sin(πt)/(πt)')+fig(b.svg(),'F(ω)：−π ≤ ω ≤ π で1の矩形');},
+pt:[`矩形 → sinc の関係は、時間と周波数を入れ替えても成り立つ`,`時間の sinc のゼロ点は t = ±1, ±2, …（このとき ${m('sin(πt)=0')}）`],
+why:`双対性 ${m('F(t) ↔ 2πf(−ω)')}：変換の式と逆変換の式は ${m('e^{−jωt}')} と ${m('e^{+jωt}')}、係数 ${m('1/2π')} しか違わないので、時間と周波数の役割を入れ替えても同じ形のペアができる。`});
+
+/* 15 DSB-SC */
+card({tier:'A',title:'変調（DSB-SC）のスペクトル',st:3,src:'資料10 p.39〜41, p.47（例題2）',
+figs:()=>{
+  const tri=(c,h)=>w=>Math.max(0,h*(1-Math.abs(w-c)/1));
+  const a=P({xr:[-5,5],yr:[-.15,1.3],xl:'ω',yl:'F(ω)',w:300,h:160}).axes().fn(tri(0,1),'c1').ty(1,'1');
+  const b=P({xr:[-5,5],yr:[-.15,1.3],xl:'ω',yl:'G(ω)',w:300,h:160}).axes().fn(w=>tri(-3,.5)(w)+tri(3,.5)(w),'c2').tx(-3,'−ωc').tx(3,'ωc').ty(.5,'1/2').hl(.5,-5,5);
+  return fig(a.svg(),'元の信号 f(t) のスペクトル')+fig(b.svg(),'g(t) = f(t)cos ωct → 高さ半分で ±ωc に移動');},
+pt:[`形はそのまま、高さ半分、中心が ${m('±ωc')} に2つ`,`式：${m('G(ω)=½F(ω−ωc)+½F(ω+ωc)')}`],
+why:`${m('cos ωct=(e^{jωct}+e^{−jωct})/2')}。変調の性質 ${m('f(t)e^{jω₀t} ↔ F(ω−ω₀)')}（e^{jω₀t} を掛けると周波数が ω₀ だけ右にずれる）を2回使って、半分ずつ。`});
+
+/* 16 推移 */
+card({tier:'A',title:'時間推移 x[n] → x[n−2]',st:3,src:'資料03 p.8',
+figs:()=>{
+  const v=[0,0,1,2,1.5,.5,0,0,0,0];
+  const a=P({xr:[-2.5,7.5],yr:[-.2,2.4],xl:'n',yl:'x[n]',w:260,h:150}).axes();for(let n=-2;n<=7;n++){a.stem(n,v[n+2]||0);a.tx(n,n)}
+  const b=P({xr:[-2.5,7.5],yr:[-.2,2.4],xl:'n',yl:'x[n−2]',w:260,h:150}).axes();for(let n=-2;n<=7;n++){b.stem(n,v[n]||0,'c2');b.tx(n,n)}
+  return fig(a.svg(),'x[n]')+fig(b.svg(),'x[n−2]：右に2つずれる（2サンプル遅延）');},
+pt:[`${m('x[n−k]')} は右（未来の方向）に k ずらす。z変換では ${m('z^{−k}')} を掛ける`],
+why:`${m('x[n−2]')} の n=2 のときの値は ${m('x[0]')}。つまり元の n=0 の値が n=2 に来る → 右に2。マイナスなのに右なのが引っかかりポイント。`});
+
+/* 17 サンプリング */
+card({tier:'B',title:'サンプリングした信号（重み付きインパルス列）',st:3,src:'資料01 p.39',
+figs:()=>{
+  const xf=t=>.55+.45*Math.exp(-.25*t)*Math.cos(.9*t);
+  const a=P({xr:[-.3,9],yr:[-.1,1.2],xl:'t',yl:'x(t)',w:400,h:180}).axes().fn(xf,'c1 thin',0,8.8);
+  for(let n=0;n<=8;n++){a.delta(n,xf(n),'c2');a.tx(n,n==0?'0':n==1?'T':n+'T')}
+  return fig(a.svg(),'青：元の連続信号 x(t)／赤：サンプリングした信号 xs(t)=Σ x(nT)δ(t−nT)');},
+pt:[`時刻 ${m('nT')} ごとに、高さ ${m('x(nT)')} の矢印（インパルス）を立てる`,`矢印の先が元の曲線の上に乗る`],
+why:`サンプリング＝「その瞬間の値 x(nT) だけを取り出す」こと。デルタ関数の重み（面積）を x(nT) にしたものを並べると表せる。これをラプラス変換して ${m('z=e^{sT}')} とおくと z変換になる。`});
+
+/* 18 エイリアシング */
+card({tier:'B',title:'写像の多価性とエイリアシング（帯が同じ単位円に重なる）',st:3,src:'資料01 p.44',
+figs:()=>{
+  const s=Z({R:2,size:220});s.rect(-2.3,-.5,2.3,.5,'fr');s.rect(-2.3,.5,2.3,1.5,'fb');s.rect(-2.3,-1.5,2.3,-.5,'fg');s.axes('σ','jω');
+  s.t(-1.9,.05,'主帯域','start','j tr').t(2,.5,'π/T','end').t(2,-.55,'−π/T','end').t(-1.9,1.05,'次の帯','start','j tb').t(-1.9,-.95,'次の帯','start','j tg');
+  const z=Z({R:1.6,size:200});z.axes().circle(1,'c3').t(0,-1.3,'どの帯も z平面全体に重なって写る','middle','j');
+  return fig(s.svg(),'s平面：幅 2π/T の帯がくり返す')+fig(B(90,200,[{ar:[10,100,80,100],lab:'z = e^{sT}',dy:-8}]),'')+fig(z.svg(),'z平面');},
+pt:[`s平面を横向きの帯（幅 ${m('2π/T')}）に区切り、どの帯も z平面の同じところに写ることを示す`],
+why:`${m('e^{(s+j2πk/T)T} = e^{sT}·e^{j2πk} = e^{sT}')}（${m('e^{j2πk}=1')}）。ω が 2π/T 増えても z は同じ → 違う周波数が区別できない＝エイリアシング。`});
+
+/* 19 DTFT δ[n−n0] */
+card({tier:'B',title:'δ[n−n₀] の DTFT（振幅一定・位相が直線）',st:3,src:'資料11 p.33〜34（例題3）',
+figs:()=>{
+  const a=P({xr:[-PI*1.2,PI*1.2],yr:[-.2,1.4],xl:'ω',yl:'|X|',w:260,h:150}).axes().pl([[-PI,1],[PI,1]],'c1').tx(-PI,'−π').tx(PI,'π').ty(1,'1');
+  const b=P({xr:[-PI*1.2,PI*1.2],yr:[-3.6,3.6],xl:'ω',yl:'∠X',w:260,h:170}).axes().pl([[-PI,PI],[PI,-PI]],'c2').tx(-PI,'−π',-6).tx(PI,'π').t(.3,1.8,'傾き −n₀','start','j');
+  return fig(a.svg(),'振幅 |X(e^{jω})| = 1')+fig(b.svg(),'位相 ∠X = −ωn₀（直線）');},
+pt:[`振幅は全周波数で1（平ら）、位相は原点を通る右下がりの直線（傾き ${m('−n₀')}）`],
+why:`${m('X(e^{jω})=Σδ[n−n₀]e^{−jωn}=e^{−jωn₀}')}（n=n₀ の項だけ残る）。${m('|e^{−jωn₀}|=1')}、角度は ${m('−ωn₀')}。「遅延＝位相が周波数に比例して回る」。`});
+
+/* 20 RC/RL */
+card({tier:'B',title:'RC回路・RL回路とステップ応答',st:2,src:'資料01 p.36（例題6）／ 資料01 レポート問題3（RL回路）',
+figs:()=>{
+  const c=B(260,140,[{raw:`<path class="ax" style="stroke-width:1.6" d="M30,40 H95 M135,40 H220 V62 M220,78 V110 H30 V82 M30,58 V40"/><rect x="95" y="32" width="40" height="16" class="box"/><circle cx="30" cy="70" r="12" class="ax" style="stroke-width:1.6"/><path class="ax" style="stroke-width:2.2" d="M205,62 H235 M205,78 H235"/>`},{tx:[115,25,'R'],cls:''},{tx:[248,74,'C'],cls:''},{tx:[10,74,'x(t)'],cls:''},{tx:[200,135,'y(t)：コンデンサの電圧'],}]);
+  const a=P({xr:[-.5,5],yr:[-.1,1.25],xl:'t',yl:'y(t)',w:300,h:170}).axes().fn(t=>1-Math.exp(-t),'c1',0,5).pl([[-.5,0],[0,0]],'c1').hl(1,0,5).ty(1,'V').tx(1,'τ=RC').hl(1-Math.exp(-1),0,1).vl(1,0,1-Math.exp(-1)).t(1.15,.55,'0.63V','start','ts');
+  return fig(c,'RC直列回路：H(s)=1/(1+RCs)、極 s=−1/RC')+fig(a.svg(),'ステップ応答 y(t)=V(1−e^{−t/RC})（RLなら i(t)=(V/R)(1−e^{−Rt/L})）');},
+pt:[`0 から立ち上がって最終値（V、RLなら V/R）に近づく。時定数 τ で約63%`,`極は ${m('s=−1/RC')}（左半平面）→ 安定`],
+why:`ステップ入力 ${m('V/s')} に ${m('H(s)=1/(1+RCs)')} を掛けて部分分数 → ${m('V(1/s − 1/(s+1/RC))')} → ${m('V(1−e^{−t/RC})')}。t=τ で ${m('1−e^{−1}≒0.63')}。`});
+
+/* 21 バタフライ */
+card({tier:'B',title:'FFT のバタフライ演算（2点DFT）',st:2,src:'資料12 p.22, p.29〜30（8点のFFT全体図は出題しないと先生）',
+figs:()=>{
+  const g=B(370,150,[{raw:`<circle cx="40" cy="35" r="4" class="mk"/><circle cx="40" cy="115" r="4" class="mk"/><circle cx="240" cy="35" r="4" class="mk"/><circle cx="240" cy="115" r="4" class="mk"/>`},
+   {ar:[44,35,236,35]},{ar:[44,115,236,115]},{ar:[44,37,236,113]},{ar:[44,113,236,37]},
+   {tx:[30,39,'A'],anc:'end',cls:''},{tx:[30,119,'B'],anc:'end',cls:''},{tx:[250,39,'X = A + W·B'],anc:'start',cls:''},{tx:[250,119,'Y = A − W·B'],anc:'start',cls:''},
+   {tx:[100,100,'×W'],cls:''},{tx:[200,108,'−1'],cls:''}]);
+  const g2=B(370,150,[{raw:`<circle cx="40" cy="35" r="4" class="mk"/><circle cx="40" cy="115" r="4" class="mk"/><circle cx="240" cy="35" r="4" class="mk"/><circle cx="240" cy="115" r="4" class="mk"/>`},
+   {ar:[44,35,236,35]},{ar:[44,115,236,115]},{ar:[44,37,236,113]},{ar:[44,113,236,37]},
+   {tx:[30,39,'x[0]'],anc:'end',cls:''},{tx:[30,119,'x[4]'],anc:'end',cls:''},{tx:[250,39,'x[0]+x[4]'],anc:'start',cls:''},{tx:[250,119,'x[0]−x[4]'],anc:'start',cls:''},{tx:[200,108,'−1'],cls:''}]);
+  return fig(g.svg?g.svg():g,'一般形（W：回転因子）')+fig(g2,'いちばん内側の2点DFT（W₂⁰=1, W₂¹=−1）');},
+pt:[`2本の入力が交差して2本の出力。下の出力には ${m('−1')} がかかる`,`入力の並び（ビット反転）0,4,2,6,1,5,3,7 も言えるように`],
+why:`2点DFT：${m('X[0]=x[0]+x[1]·W₂⁰')}、${m('X[1]=x[0]+x[1]·W₂¹')}。${m('W₂=e^{−j2π/2}=e^{−jπ}=−1')} なので、足し算と引き算になる。交差する形がチョウ（butterfly）に見えるのが名前の由来。`});
+
+/* 22 全体像 */
+card({tier:'B',title:'4つの変換の関係（全体像の図）',st:2,src:'資料01 p.45 ／ 資料02 p.12 ／ 資料10 p.3',
+figs:()=>fig(B(440,230,[
+  {tx:[40,58,'連続'],cls:'j'},{tx:[40,178,'離散'],cls:'j'},
+  {box:[75,35,140,46],txt:['フーリエ変換','s = jω（虚軸）'],tc:'var(--blue)'},{box:[290,35,140,46],txt:['ラプラス変換','s = σ+jω（s平面全体）'],tc:'var(--blue)'},
+  {box:[75,155,140,46],txt:['DTFT','z = e^{jω}（単位円）'],tc:'var(--red)'},{box:[290,155,140,46],txt:['z変換','z = re^{jω}（z平面全体）'],tc:'var(--red)'},
+  {ar:[215,58,288,58],lab:'減衰因子 e^{−σt}'},{ar:[215,178,288,178],lab:'減衰因子 r^{−n}'},
+  {ar:[145,81,145,153],lab:'サンプリング',dx:38,dy:4,lc:'var(--green)'},{ar:[360,81,360,153],lab:'z = e^{sT}',dx:34,dy:4,lc:'var(--green)'}
+ ]),'横：減衰因子を入れたか／縦：サンプリングしたか')+fig(B(440,120,[
+  {box:[10,20,120,40],txt:['x[n] と h[n]']},{box:[160,20,120,40],txt:['畳み込み（重い）']},{box:[310,20,120,40],txt:['y[n]']},
+  {box:[10,75,120,40],txt:['X(z) と H(z)']},{box:[160,75,120,40],txt:['掛け算（軽い）']},{box:[310,75,120,40],txt:['Y(z)']},
+  {ar:[130,40,158,40]},{ar:[280,40,308,40]},{ar:[130,95,158,95]},{ar:[280,95,308,95]},{ar:[70,60,70,73]},{ar:[370,73,370,62]}
+ ]),'資料03 p.12：畳み込み → z変換すると掛け算 → 逆z変換'),
+pt:[`4つの箱の位置（連続/離散 × 減衰なし/あり）と、矢印のラベル（減衰因子・サンプリング・z=e^{sT}）`],
+why:`フーリエ変換に減衰因子 ${m('e^{−σt}')} を掛けて s=σ+jω にしたのがラプラス変換。サンプリングして ${m('z=e^{sT}')} と置いたのが z変換。z変換で ${m('r=1')}（単位円）にすると DTFT。`});
+
+/* ===== 描画 ===== */
+const TN={S:'🔥 Sランク：かなり出そう（まずここ）',A:'⭐ Aランク：出てもおかしくない',B:'📎 Bランク：余裕があれば'};
+let h='',last='',toc='';
+CARDS.forEach((c,i)=>{
+  if(c.tier!==last){h+=`<div class="tier">${TN[c.tier]}</div>`;last=c.tier}
+  const id='c'+(i+1);
+  toc+=`<a href="#${id}">${i+1}. ${esc(c.title.replace(/（.*?）/g,''))}</a>`;
+  h+=`<section class="card" id="${id}"><h2><span class="rk">${i+1}</span>${esc(c.title)} <span class="stars">${'★'.repeat(c.st)}${'☆'.repeat(5-c.st)}</span></h2>
+  <div class="src">出典：${c.src}</div>
+  <button class="reveal">👀 この図を見る</button>
+  <div class="figs">${c.figs()}</div>
+  <div class="pt"><b>✍️ ここを描けば点になる</b><ul>${c.pt.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+  <div class="why"><b>🤔 なんでこの形？</b><br>${c.why}</div>
+  ${c.trap?`<div class="trap"><b>⚠️ </b>${c.trap}</div>`:''}
+  </section>`;
+});
+document.getElementById('list').innerHTML=SUP(h);
+document.getElementById('toc').innerHTML=SUP(toc);
+const hb=document.getElementById('hideBtn');
+hb.onclick=()=>{const on=!hb.classList.contains('on');hb.classList.toggle('on',on);hb.textContent=on?'🙈 図を隠し中（もう一度で戻す）':'✏️ 図を隠して練習';document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidefig',on))};
+document.querySelectorAll('.reveal').forEach(b=>b.onclick=()=>b.closest('.card').classList.remove('hidefig'));
+</script>
+</body>
+</html>
