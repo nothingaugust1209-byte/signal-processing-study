@@ -357,7 +357,7 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 
 <header class="top"><div class="wrap hbar">
   <button class="brand" onclick="go('home')" aria-label="ダッシュボードへ"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17h4l3-9 5 17 4-13 3 7 2-2h7"/></svg><span><b>信号処理道場</b><small>SIGNAL PROCESSING DOJO</small></span></button>
-  <nav class="gnav" id="gnav"><button data-n="home">ダッシュボード</button><button data-n="drill">道場演習</button><button data-n="reidai">例題ドリル</button><button data-n="exam">模擬テスト</button><button data-n="formulas">公式集</button><button data-n="pairs">変換対</button><button data-n="words">単語帳</button></nav>
+  <nav class="gnav" id="gnav"><button data-n="home">ダッシュボード</button><button data-n="drill">道場演習</button><button data-n="reidai">例題ドリル</button><button data-n="exam">模擬テスト</button><button data-n="formulas">公式集</button><button data-n="words">単語帳</button></nav>
   <div class="lvcard"><span class="lvn num" id="lvb">Lv.1</span><span class="lvx"><small class="num" id="xpt">0 / 60 XP</small><span class="xpbar"><i id="xpi"></i></span></span><span class="badge" id="ttl">入門生</span></div>
 </div></header>
 <main id="app"><div class="wrap" style="padding-block:40px">読み込み中…</div></main>
@@ -919,7 +919,7 @@ function pairs(){const P=window.PAIRS,ps=()=>{S.pv={...PV};save()};
 
 function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();
   if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(h==='formulas'){route.last=h;fall()}else if(h==='exam'){route.last=h;exam()}else if(h==='mock'){route.last=h;mock()}else if(h==='ft31'){if(route.last!==h)ftDeal();route.last=h;ft31()}else if(h==='w4'){route.last=h;w4()}else if(h==='saka'){route.last=h;saka()}else if(h==='pairs'){route.last=h;pairs()}else if(h==='drill'){route.last=h;drill()}else if(h==='reidai'){route.last=h;reidai()}else if(c){if(route.last!==h||route.nextTab)tab=route.nextTab||'story';route.nextTab=null;route.last=h;chapter(c)}else{route.last='';home()}
-  const sec=h==='words'||h==='formulas'||h==='pairs'||h==='reidai'?h:['exam','mock','ft31','w4','saka'].includes(h)?'exam':(h==='drill'||c)?'drill':'home';document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===sec));
+  const sec=h==='words'||h==='formulas'||h==='reidai'?h:['exam','mock','ft31','w4','saka','pairs'].includes(h)?'exam':(h==='drill'||c)?'drill':'home';document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===sec));
   hud();scrollTo({top:0});}
 document.querySelectorAll('#gnav button').forEach(b=>b.onclick=()=>go(b.dataset.n));
 const start=()=>{window.CH.sort((a,b)=>a.no-b.no);hud();route();addEventListener('hashchange',route)};
