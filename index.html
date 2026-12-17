@@ -362,21 +362,21 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 <main id="app"><div class="wrap" style="padding-block:40px">読み込み中…</div></main>
 
 
-<script src="katex.min.js"></script>
-<script src="auto-render.min.js"></script>
+<script src="katex.min.js?v=20261217b"></script>
+<script src="auto-render.min.js?v=20261217b"></script>
 <script>window.CH=[];</script>
-<script src="ch0.js"></script>
-<script src="ch1.js"></script>
-<script src="ch2.js"></script>
-<script src="ch3.js"></script>
-<script src="ch10.js"></script>
-<script src="ch11.js"></script>
-<script src="ch12.js"></script>
-<script src="labs.js"></script>
-<script src="labs2.js"></script>
-<script src="words.js"></script>
-<script src="mock.js"></script>
-<script src="saka.js"></script>
+<script src="ch0.js?v=20261217b"></script>
+<script src="ch1.js?v=20261217b"></script>
+<script src="ch2.js?v=20261217b"></script>
+<script src="ch3.js?v=20261217b"></script>
+<script src="ch10.js?v=20261217b"></script>
+<script src="ch11.js?v=20261217b"></script>
+<script src="ch12.js?v=20261217b"></script>
+<script src="labs.js?v=20261217b"></script>
+<script src="labs2.js?v=20261217b"></script>
+<script src="words.js?v=20261217b"></script>
+<script src="mock.js?v=20261217b"></script>
+<script src="saka.js?v=20261217b"></script>
 <script>
 {
 const KEY='sp-dojo-v1';
@@ -616,7 +616,7 @@ function wquiz(el){
   const w=L[wi];
   if(!wq||wq.w!==w){let pool=window.WORDS.filter(x=>x!==w&&x[0]===w[0]);if(pool.length<3)pool=window.WORDS.filter(x=>x!==w);pool=pool.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}const ch=[w,...pool.slice(0,3)];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ch[i],ch[j]]=[ch[j],ch[i]]}wq={w,ch,done:false,miss:false}}
   const q=WV.rev?`<div class="mid">${wtx(w[3])}</div>`:`<div class="big" style="text-align:left;margin:0">${wtx(w[1])}</div>`;
-  el.innerHTML=`<div class="wprog"><span class="num">Q${wi+1} / ${L.length}</span><span><span class="combo">${S.combo>1?S.combo+' COMBO':''}</span> <span class="wtag">${wcat(w[0]).t}</span></span></div>
+  el.innerHTML=`<div class="wprog"><span class="num">Q${wi+1} / ${L.length}</span><span><span class="combo">${S.combo>1?S.combo+' COMBO':''}</span> ${wstar(w)} <span class="wtag">${wcat(w[0]).t}</span></span></div>
   <div class="box"><div class="lab2" style="color:var(--pri);font-weight:800;font-size:13px">${WV.rev?'この意味の単語はどれ？':'この単語の意味はどれ？'}</div>${q}
   <div class="choices" style="grid-template-columns:1fr">${wq.ch.map((x,i)=>`<button class="ch" data-i="${i}">${WV.rev?`<b>${wtx(x[1])}</b>`:wtx(x[3])}</button>`).join('')}</div><div id="wfb"></div></div>`;
   math(el);
