@@ -37,7 +37,7 @@ h3{font-size:16px;margin:0 0 8px;font-weight:700}
 .brand small{display:block;font-size:10px;letter-spacing:.12em;color:var(--mute);font-family:Inter,sans-serif;font-weight:500;line-height:1.3}
 .gnav{display:flex;gap:6px;margin:0 auto;scrollbar-width:none}
 .gnav::-webkit-scrollbar{display:none}
-.gnav button{border:0;background:none;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.gnav button{flex:none;border:0;background:none;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:500;color:var(--ink2);white-space:nowrap}
 .gnav button:hover{background:var(--soft)}
 .gnav button.on{background:var(--pri2);color:var(--pri)}
 .lvcard{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--card);box-shadow:var(--sh)}
@@ -222,6 +222,7 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 .chip:hover{border-color:var(--pri)}
 .chip.on{border-color:var(--pri);background:var(--pri);color:#fff}
 .chip small{opacity:.7;margin-left:4px}
+.rvset summary{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;cursor:pointer;list-style:none}.rvset summary::-webkit-details-marker{display:none}.rvset summary::after{content:"▼";margin-left:auto;font-size:11px;color:var(--mute)}.rvset[open] summary::after{content:"▲"}.rvset summary span{font-size:13px;color:var(--mute)}
 .tool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .tbtn{border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:6px 14px;font-weight:500;font-size:13.5px;min-height:40px}
 .tbtn.on{border-color:var(--pri);color:var(--pri);background:var(--pri2)}
@@ -356,27 +357,27 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 
 <header class="top"><div class="wrap hbar">
   <button class="brand" onclick="go('home')" aria-label="ダッシュボードへ"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 17h4l3-9 5 17 4-13 3 7 2-2h7"/></svg><span><b>信号処理道場</b><small>SIGNAL PROCESSING DOJO</small></span></button>
-  <nav class="gnav" id="gnav"><button data-n="home">ダッシュボード</button><button data-n="drill">道場演習</button><button data-n="exam">模擬テスト</button><button data-n="formulas">公式集</button><button data-n="pairs">変換対</button><button data-n="words">単語帳</button></nav>
+  <nav class="gnav" id="gnav"><button data-n="home">ダッシュボード</button><button data-n="drill">道場演習</button><button data-n="reidai">例題ドリル</button><button data-n="exam">模擬テスト</button><button data-n="formulas">公式集</button><button data-n="pairs">変換対</button><button data-n="words">単語帳</button></nav>
   <div class="lvcard"><span class="lvn num" id="lvb">Lv.1</span><span class="lvx"><small class="num" id="xpt">0 / 60 XP</small><span class="xpbar"><i id="xpi"></i></span></span><span class="badge" id="ttl">入門生</span></div>
 </div></header>
 <main id="app"><div class="wrap" style="padding-block:40px">読み込み中…</div></main>
 
 
-<script src="katex.min.js?v=20261217b"></script>
-<script src="auto-render.min.js?v=20261217b"></script>
+<script src="katex.min.js?v=20261217c"></script>
+<script src="auto-render.min.js?v=20261217c"></script>
 <script>window.CH=[];</script>
-<script src="ch0.js?v=20261217b"></script>
-<script src="ch1.js?v=20261217b"></script>
-<script src="ch2.js?v=20261217b"></script>
-<script src="ch3.js?v=20261217b"></script>
-<script src="ch10.js?v=20261217b"></script>
-<script src="ch11.js?v=20261217b"></script>
-<script src="ch12.js?v=20261217b"></script>
-<script src="labs.js?v=20261217b"></script>
-<script src="labs2.js?v=20261217b"></script>
-<script src="words.js?v=20261217b"></script>
-<script src="mock.js?v=20261217b"></script>
-<script src="saka.js?v=20261217b"></script>
+<script src="ch0.js?v=20261217c"></script>
+<script src="ch1.js?v=20261217c"></script>
+<script src="ch2.js?v=20261217c"></script>
+<script src="ch3.js?v=20261217c"></script>
+<script src="ch10.js?v=20261217c"></script>
+<script src="ch11.js?v=20261217c"></script>
+<script src="ch12.js?v=20261217c"></script>
+<script src="labs.js?v=20261217c"></script>
+<script src="labs2.js?v=20261217c"></script>
+<script src="words.js?v=20261217c"></script>
+<script src="mock.js?v=20261217c"></script>
+<script src="saka.js?v=20261217c"></script>
 <script>
 {
 const KEY='sp-dojo-v1';
@@ -457,7 +458,7 @@ function home(){
   page(`<div class="panel"><div class="hero"><div><div class="tags"><span class="tag pri">後期テスト 12/18</span><span class="tag">全 ${window.CH.length} ステージ</span><span class="tag xpt">合計 ${S.xp.toLocaleString()} XP</span></div><h1>信号処理 後期テスト道場</h1><p class="lead">後期のラプラス変換・z変換と、テストに入る前期のフーリエ級数〜FFTを、基礎から1ステージずつクリアしていこう。</p>
     <div class="row" style="margin-top:16px">${nx?`<button class="btn" onclick="goPrac('${nx.id}')">道場演習を始める ${ICON.arr}</button>`:''}<button class="btn ghost" onclick="newMock()">模擬テストを作る（1タップ）</button><button class="btn ghost" onclick="go('drill')">ステージを選ぶ</button></div></div>
     <div class="count"><small>テストまで</small><span class="num">${d>0?d:0}</span><span class="u"> 日</span></div></div></div>
-  <div class="tiles"><button class="tile" onclick="go('exam')"><span class="ic">試</span><span><b>模擬テスト・暗記ドリル</b><small>1タップで20問の模擬テスト。表3.1暗記・4点DFT行列ドリルも</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button><button class="tile" onclick="go('formulas')"><span class="ic">∑</span><span><b>公式集</b><small>全ステージの公式 ${nf} 個。絞り込み・検索・暗記モード</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button><button class="tile" onclick="go('words')"><span class="ic">語</span><span><b>単語帳</b><small>用語 ${W.length} 語（覚えた ${known} 語）。カード・4択・一覧</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button></div>
+  <div class="tiles"><button class="tile" onclick="go('reidai')"><span class="ic">例</span><span><b>例題ドリル</b><small>全範囲の例題 ${window.CH.reduce((n,c)=>n+c.examples.length,0)} 問を通しで。シャッフル・×△だけ復習</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button><button class="tile" onclick="go('exam')"><span class="ic">試</span><span><b>模擬テスト・暗記ドリル</b><small>1タップで20問の模擬テスト。表3.1暗記・4点DFT行列ドリルも</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button><button class="tile" onclick="go('formulas')"><span class="ic">∑</span><span><b>公式集</b><small>全ステージの公式 ${nf} 個。絞り込み・検索・暗記モード</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button><button class="tile" onclick="go('words')"><span class="ic">語</span><span><b>単語帳</b><small>用語 ${W.length} 語（覚えた ${known} 語）。カード・4択・一覧</small></span><span class="go">${ICON.arr.replace('<svg','<svg width="18" height="18"')}</span></button></div>
   <div class="panel"><h2 style="margin:0">4つの変換の関係マップ</h2><p class="lead" style="margin-top:2px!important">箱をタップするとそのステージに入れるよ。</p><div class="map" role="img" aria-label="フーリエ変換・ラプラス変換・DTFT・z変換の関係"></div></div>
   ${[['後期','後期の範囲'],['前期','前期の範囲（テストに入る）']].map(([tm,lab])=>{const L=window.CH.filter(c=>(c.term||'後期')===tm);return L.length?`<h2 class="termh">${lab}</h2><section class="cards">${L.map(ccard).join('')}${tm==='後期'?'<div class="soon"><b>次のステージ</b><br>先生の新しい資料がアップされたら、ここに追加されるよ。</div>':''}</section>`:''}).join('')}
   <p class="foot">★1 ストーリーを最後まで読む ／ ★2 例題を全部解き終える ／ ★3 練習問題を8割正解（1回目で正解したものだけカウント）。進み具合はこの端末のブラウザに保存されるよ。 <button class="reset" onclick="if(this.dataset.c){localStorage.removeItem('${KEY}');location.reload()}else{this.dataset.c=1;this.textContent='もう一度押すとリセット'}">記録をリセット</button></p>`);
@@ -784,6 +785,65 @@ function bindSk(){const root=$('.mainc');
 }
 function redrawSk(n,anim){const el=document.getElementById('sk'+n);if(!el)return;const q=window.SAKA.find(x=>x.n===n);el.outerHTML=skCard(q);const e=document.getElementById('sk'+n);math(e);if(anim){const a=e.querySelector('.skans');a&&a.classList.add('drop')}bindSk()}
 
+// ---- 例題ドリル（全範囲の例題を通しで） ----
+const RV={cats:[],shuf:true,only:'all',noProof:true};Object.assign(RV,(S.rv&&S.rv.f)||{});
+let rvDeck=(S.rv&&S.rv.deck)||[],rvI=(S.rv&&S.rv.i)||0,rvK=0,rvList=false;
+const rvSave=()=>{S.rv={f:{...RV},deck:rvDeck,i:rvI};save()};
+const rvAll=()=>window.CH.flatMap(c=>c.examples.map(e=>({c,e,k:c.id+'-e'+e.id})));
+const rvFind=k=>rvAll().find(x=>x.k===k);
+const isProof=e=>/証明|導く|導出/.test(e.title);
+const rvPool=()=>{const g=S.rg||{};return rvAll().filter(x=>(!RV.cats.length||RV.cats.includes(x.c.id))&&(!RV.noProof||!isProof(x.e))&&(RV.only==='all'||(RV.only==='yet'&&g[x.k]!==2)||(RV.only==='miss'&&(g[x.k]===0||g[x.k]===1))||(RV.only==='fav'&&isFav(x.k))))};
+const rvDeal=()=>{rvDeck=rvPool().map(x=>x.k);if(RV.shuf)for(let i=rvDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rvDeck[i],rvDeck[j]]=[rvDeck[j],rvDeck[i]]}rvI=0;rvK=0;rvSave()};
+function reidai(){
+  if(!S.rg)S.rg={};
+  rvDeck=rvDeck.filter(k=>rvFind(k));if(!rvDeck.length&&rvPool().length)rvDeal();
+  const all=rvAll(),g=S.rg,n2=all.filter(x=>g[x.k]===2).length;
+  const chs=window.CH.filter(c=>c.examples.length);
+  const cnt=id=>all.filter(x=>x.c.id===id&&(!RV.noProof||!isProof(x.e))).length;
+  const ONLY=[['all','ぜんぶ'],['yet','◎以外'],['miss','×・△だけ'],['fav','★だけ']];
+  const head=phead('例題ドリル','例題ドリル','テストの「例題」は授業資料の例題の値替えが出る。ここでは<b>全範囲の例題を1問ずつ通しで</b>解けるよ。問題を見たらまず紙に自分で解いて、それから「次の1行」で答え合わせ → ◎△×で自己採点。',`<span class="tag pri num">◎ ${n2} / ${all.length}</span>`)+
+   `<details class="panel rvset" style="padding-block:14px" ${RV.open?'open':''}><summary><b>出題範囲・順番</b><span class="num">${RV.cats.length?RV.cats.map(id=>short(window.CH.find(c=>c.id===id))).join('・'):'全範囲'} / ${ONLY.find(o=>o[0]===RV.only)[1]} / ${RV.shuf?'シャッフル':'順番どおり'} / ${rvDeck.length}問</span></summary><div class="chips" id="rvchips" style="margin-top:12px"><button class="chip ${RV.cats.length?'':'on'}" data-c="">全範囲</button>${chs.map(c=>`<button class="chip ${RV.cats.includes(c.id)?'on':''}" data-c="${c.id}">${esc(short(c))}<small>${cnt(c.id)}</small></button>`).join('')}</div>
+   <div class="tool">${ONLY.map(([k,l])=>`<button class="tbtn ${RV.only===k?'on':''}" data-o="${k}">${l}</button>`).join('')}</div>
+   <div class="tool"><button class="tbtn ${RV.shuf?'on':''}" id="rvshuf">🔀 シャッフル ${RV.shuf?'ON':'OFF'}</button>${RV.shuf?'<button class="tbtn" id="rvre">もう一回混ぜる</button>':''}<button class="tbtn ${RV.noProof?'on':''}" id="rvpf">証明・導出の問題を外す${RV.noProof?'（外し中）':''}</button><button class="tbtn ${rvList?'on':''}" id="rvls">問題リスト</button></div>
+   ${RV.noProof?'<p class="foot" style="margin:10px 0 0">先生情報（12/15）：証明・公式の導出はテストに出ない。なので「〜の証明」「〜を導く」の例題は外してあるよ。</p>':''}</details>`;
+  let body='';
+  if(!rvDeck.length){body=`<div class="panel"><p class="lead" style="margin:0">${RV.only==='miss'?'× か △ をつけた例題はまだないよ。':RV.only==='fav'?'★ をつけた例題はまだないよ。':RV.only==='yet'?'この範囲の例題はぜんぶ ◎ になってる！すごい。':'この条件の例題はないよ。'}</p></div>`}
+  else if(rvI>=rvDeck.length){const t=[0,1,2].map(v=>rvDeck.filter(k=>g[k]===v).length),un=rvDeck.length-t[0]-t[1]-t[2];
+    body=`<div class="panel" id="rvbox"><h2>一周おつかれ！</h2><p class="lead">この周の ${rvDeck.length} 問の結果</p><div class="grade" style="pointer-events:none"><button class="g2"><b>◎</b> ${t[2]}</button><button class="g1"><b>△</b> ${t[1]}</button><button class="g0"><b>×</b> ${t[0]}</button></div>${un?`<p class="foot">採点してない問題：${un} 問</p>`:''}<div class="row" style="margin-top:16px">${t[0]+t[1]?'<button class="btn" id="rvmiss">×・△だけもう一周</button>':''}<button class="btn ${t[0]+t[1]?'ghost':''}" id="rvagain">もう一周（混ぜ直す）</button></div></div>`}
+  else{const x=rvFind(rvDeck[rvI]),{c,e,k}=x,gv=g[k],N=e.steps.length;
+    body=`<div class="panel" id="rvbox"><div class="qno" style="margin:0 0 12px"><b class="num" style="font-size:13px;color:var(--mute)">${rvI+1} / ${rvDeck.length} 問目</b><div class="pbar"><i style="width:${100*(rvI+1)/rvDeck.length}%"></i></div></div>
+     <div class="sb" style="align-items:flex-start"><div class="tags"><span class="tag">${esc(short(c))}</span>${e.src?`<span class="tag">${e.src}</span>`:''}${gv!=null?`<span class="tag gtag g${gv}">前回 ${GR[gv][0]}</span>`:''}${S.done[k]?'':'<span class="tag xpt">+15 XP</span>'}</div>${favBtn(k)}</div>
+     <h2>${e.title}</h2><div class="ex-q">${e.q}</div>
+     ${rvK===0?`<p class="foot" style="margin:14px 0 0">✏️ まずは紙に自分で解いてみよう。終わったら「次の1行」で1行ずつ答え合わせ。</p>`:yg(e.yougo)}
+     ${e.steps.slice(0,rvK).map(s=>`<div class="step">${s.why?`<div class="why">${tx(s.why)}</div>`:''}${s.m?`$$${s.m}$$`:''}${s.t?`<p>${tx(s.t)}</p>`:''}</div>`).join('')}
+     ${rvK<N?`<div class="qno" style="margin:18px 0 12px"><b class="num" style="font-size:13px;color:var(--mute)">${rvK} / ${N} 行</b><div class="pbar"><i style="width:${100*rvK/N}%"></i></div></div><div class="qact"><button class="btn ghost" id="rvalls">全部見る</button><button class="btn" id="rvst">次の1行 ${ICON.arr}</button></div>`:
+     `<div class="final"><h3>テストではここまで書ければOK</h3>${e.final.map(f=>f.startsWith('$')||f.startsWith('<')?f:`$$${f}$$`).join('')}</div><div class="trap"><b>一番つまずきやすいポイント：</b>${tx(e.trap)}</div>
+     <div class="gq">自己採点：自分の答えと見比べてタップ</div><div class="grade">${[2,1,0].map(v=>`<button class="g${v} ${gv===v?'on':''}" data-rg="${v}"><b>${GR[v][0]}</b> ${GR[v][1]}</button>`).join('')}</div>`}
+     <div class="wnav"><button class="nextbtn alt nav" id="rvprev" ${rvI?'':'disabled'}>←</button><button class="nextbtn alt" id="rvopen" style="grid-column:span 2">ステージで開く</button><button class="nextbtn alt nav" id="rvnext">${rvI+1<rvDeck.length?'→':'結果'}</button></div></div>`}
+  const lst=rvList&&rvDeck.length?`<div class="panel"><div class="sb"><h2 style="margin:0">問題リスト</h2><span class="tag num">${rvDeck.length} 問</span></div><div class="exlist" style="margin-top:12px">${rvDeck.map((k,i)=>{const x=rvFind(k),gv=g[k];return `<div class="exrow"><button class="exbtn" data-j="${i}"><span class="ck" ${i===rvI?'style="border-color:var(--pri);color:var(--pri)"':''}>${gv!=null?GR[gv][0]:i+1}</span><span><b>${esc(x.e.title)}</b><small>${esc(short(x.c))}${x.e.src?'・'+esc(x.e.src):''}</small></span></button>${favBtn(k)}</div>`}).join('')}</div></div>`:'';
+  page(head+body+lst,()=>sideHTML({advice:'例題は「値替え」で出る。答えの数字を覚えるより、①どの公式を書くか ②何を代入するか ③最後の形、の3つを言えるようにしよう。×・△は「×・△だけ」でもう一周。'}));
+  math($('.mainc'));
+  const re=()=>{rvSave();reidai()},top=()=>$('#rvbox')?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('#rvchips .chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(!c)RV.cats=[];else{RV.cats=RV.cats.includes(c)?RV.cats.filter(x=>x!==c):[...RV.cats,c];if(RV.cats.length===chs.length)RV.cats=[]}rvDeal();reidai()});
+  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{RV.only=b.dataset.o;rvDeal();reidai()});
+  $('.rvset').ontoggle=e=>{RV.open=e.target.open;rvSave()};
+  $('#rvshuf').onclick=()=>{RV.shuf=!RV.shuf;rvDeal();reidai()};
+  $('#rvre')&&($('#rvre').onclick=()=>{rvDeal();reidai();toast('混ぜ直したよ')});
+  $('#rvpf').onclick=()=>{RV.noProof=!RV.noProof;rvDeal();reidai()};
+  $('#rvls').onclick=()=>{rvList=!rvList;reidai()};
+  document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{rvI=+b.dataset.j;rvK=0;re();top()});
+  bindFav($('.mainc'),()=>{const y=scrollY;reidai();scrollTo({top:y})});
+  const st=$('#rvst');if(st){st.onclick=()=>{rvK++;reidai();const ss=document.querySelectorAll('#rvbox .step');ss[ss.length-1]?.scrollIntoView({behavior:'smooth',block:'center'})};$('#rvalls').onclick=()=>{rvK=1e3;reidai()}}
+  document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const k=rvDeck[rvI],v=+b.dataset.rg,first=S.rg[k]==null;S.rg[k]=v;answered('rei-'+k,first&&v===2);save();
+    if(v===2&&gain(k,15,'例題クリア')){const r=b.getBoundingClientRect();boom(r.left+r.width/2,r.top)}
+    setTimeout(()=>{rvI++;rvK=0;re();top()},v===2?450:250)});
+  $('#rvprev')&&($('#rvprev').onclick=()=>{rvI--;rvK=0;re();top()});
+  $('#rvnext')&&($('#rvnext').onclick=()=>{rvI++;rvK=0;re();top()});
+  $('#rvopen')&&($('#rvopen').onclick=()=>{const x=rvFind(rvDeck[rvI]);openEx(x.c.id,x.e.id)});
+  $('#rvmiss')&&($('#rvmiss').onclick=()=>{rvDeck=rvDeck.filter(k=>g[k]===0||g[k]===1);for(let i=rvDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rvDeck[i],rvDeck[j]]=[rvDeck[j],rvDeck[i]]}rvI=0;rvK=0;re()});
+  $('#rvagain')&&($('#rvagain').onclick=()=>{rvDeal();reidai()});
+}
+
 // ---- 表3.1 暗記 ----
 const FT={view:'list',hide:'G',rev:false,yet:false};Object.assign(FT,S.ftv||{});
 let ftDeck=[],ftI=0,ftFlip=false;
@@ -858,8 +918,8 @@ function pairs(){const P=window.PAIRS,ps=()=>{S.pv={...PV};save()};
 }
 
 function route(){const h=location.hash.slice(1);const c=window.CH.find(x=>x.id===h);mapRO?.disconnect();
-  if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(h==='formulas'){route.last=h;fall()}else if(h==='exam'){route.last=h;exam()}else if(h==='mock'){route.last=h;mock()}else if(h==='ft31'){if(route.last!==h)ftDeal();route.last=h;ft31()}else if(h==='w4'){route.last=h;w4()}else if(h==='saka'){route.last=h;saka()}else if(h==='pairs'){route.last=h;pairs()}else if(h==='drill'){route.last=h;drill()}else if(c){if(route.last!==h||route.nextTab)tab=route.nextTab||'story';route.nextTab=null;route.last=h;chapter(c)}else{route.last='';home()}
-  const sec=h==='words'||h==='formulas'||h==='pairs'?h:['exam','mock','ft31','w4','saka'].includes(h)?'exam':(h==='drill'||c)?'drill':'home';document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===sec));
+  if(h==='words'){if(route.last!==h)wdeal();route.last=h;words()}else if(h==='formulas'){route.last=h;fall()}else if(h==='exam'){route.last=h;exam()}else if(h==='mock'){route.last=h;mock()}else if(h==='ft31'){if(route.last!==h)ftDeal();route.last=h;ft31()}else if(h==='w4'){route.last=h;w4()}else if(h==='saka'){route.last=h;saka()}else if(h==='pairs'){route.last=h;pairs()}else if(h==='drill'){route.last=h;drill()}else if(h==='reidai'){route.last=h;reidai()}else if(c){if(route.last!==h||route.nextTab)tab=route.nextTab||'story';route.nextTab=null;route.last=h;chapter(c)}else{route.last='';home()}
+  const sec=h==='words'||h==='formulas'||h==='pairs'||h==='reidai'?h:['exam','mock','ft31','w4','saka'].includes(h)?'exam':(h==='drill'||c)?'drill':'home';document.querySelectorAll('#gnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===sec));
   hud();scrollTo({top:0});}
 document.querySelectorAll('#gnav button').forEach(b=>b.onclick=()=>go(b.dataset.n));
 const start=()=>{window.CH.sort((a,b)=>a.no-b.no);hud();route();addEventListener('hashchange',route)};
