@@ -363,21 +363,21 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 <main id="app"><div class="wrap" style="padding-block:40px">読み込み中…</div></main>
 
 
-<script src="katex.min.js?v=20261217c"></script>
-<script src="auto-render.min.js?v=20261217c"></script>
+<script src="katex.min.js?v=20261217d"></script>
+<script src="auto-render.min.js?v=20261217d"></script>
 <script>window.CH=[];</script>
-<script src="ch0.js?v=20261217c"></script>
-<script src="ch1.js?v=20261217c"></script>
-<script src="ch2.js?v=20261217c"></script>
-<script src="ch3.js?v=20261217c"></script>
-<script src="ch10.js?v=20261217c"></script>
-<script src="ch11.js?v=20261217c"></script>
-<script src="ch12.js?v=20261217c"></script>
-<script src="labs.js?v=20261217c"></script>
-<script src="labs2.js?v=20261217c"></script>
-<script src="words.js?v=20261217c"></script>
-<script src="mock.js?v=20261217c"></script>
-<script src="saka.js?v=20261217c"></script>
+<script src="ch0.js?v=20261217d"></script>
+<script src="ch1.js?v=20261217d"></script>
+<script src="ch2.js?v=20261217d"></script>
+<script src="ch3.js?v=20261217d"></script>
+<script src="ch10.js?v=20261217d"></script>
+<script src="ch11.js?v=20261217d"></script>
+<script src="ch12.js?v=20261217d"></script>
+<script src="labs.js?v=20261217d"></script>
+<script src="labs2.js?v=20261217d"></script>
+<script src="words.js?v=20261217d"></script>
+<script src="mock.js?v=20261217d"></script>
+<script src="saka.js?v=20261217d"></script>
 <script>
 {
 const KEY='sp-dojo-v1';
@@ -638,14 +638,19 @@ function wlist(el){
 }
 const FV={ch:'',q:'',hide:false};
 const isPair=(g,f)=>(/変換対|例題で出た結果/.test(g.group)||/変換対/.test(f.name))&&!/計算量/.test(f.name);
+// 定義式タブ：模擬テストの「定義式」出題リスト（MOCK.defs）＋ROCの定義
+const DEFSET=new Set([...(window.MOCK?.defs||[]).flatMap(d=>d[1].map(n=>d[0]+':'+n)),'ch2:ROCの定義']);
+const isDef=(c,f)=>DEFSET.has(c.id+':'+f.name);
+const defCnt=()=>window.CH.reduce((n,c)=>n+c.formulas.reduce((m,g)=>m+g.items.filter(f=>isDef(c,f)).length,0),0);
 function fall(){
   const L=window.CH,cnt=c=>c.formulas.reduce((m,g)=>m+g.items.length,0),tot=L.reduce((n,c)=>n+cnt(c),0);
-    page(phead('公式集','公式集',`全ステージの「公式まとめ」を1ページに集めたよ。各公式の下の灰色の文が<b>その式が言ってること</b>。テスト直前はここを上から眺めるだけでもOK。「暗記モード」で式を隠して、言えるか試そう。`,`<span class="tag pri num">全 ${tot} 個</span>`)+`<div class="panel" style="padding-block:16px"><div class="chips" id="fchips"><button class="chip ${FV.ch?'':'on'}" data-c="">すべて<small>${tot}</small></button>${L.map(c=>`<button class="chip ${FV.ch===c.id?'on':''}" data-c="${c.id}">${short(c)}<small>${cnt(c)}</small></button>`).join('')}<button class="chip ${FV.ch==='pair'?'on':''}" data-c="pair">↔ 変換対<small>${L.reduce((n,c)=>n+c.formulas.reduce((m,g)=>m+g.items.filter(f=>isPair(g,f)).length,0),0)}</small></button></div>
+    page(phead('公式集','公式集',`全ステージの「公式まとめ」を1ページに集めたよ。各公式の下の灰色の文が<b>その式が言ってること</b>。テスト直前はここを上から眺めるだけでもOK。「暗記モード」で式を隠して、言えるか試そう。`,`<span class="tag pri num">全 ${tot} 個</span>`)+`<div class="panel" style="padding-block:16px"><div class="chips" id="fchips"><button class="chip ${FV.ch?'':'on'}" data-c="">すべて<small>${tot}</small></button>${L.map(c=>`<button class="chip ${FV.ch===c.id?'on':''}" data-c="${c.id}">${short(c)}<small>${cnt(c)}</small></button>`).join('')}<button class="chip ${FV.ch==='def'?'on':''}" data-c="def">📐 定義式だけ<small>${defCnt()}</small></button><button class="chip ${FV.ch==='pair'?'on':''}" data-c="pair">↔ 変換対<small>${L.reduce((n,c)=>n+c.formulas.reduce((m,g)=>m+g.items.filter(f=>isPair(g,f)).length,0),0)}</small></button></div>
   <div class="tool"><input class="wsrch" id="fsrch" type="search" placeholder="名前や意味で検索（例：ROC、畳み込み、cos）" value="${esc(FV.q)}"><button class="tbtn ${FV.hide?'on':''}" id="fhide">${FV.hide?'暗記モード中（式をタップで表示）':'暗記モード'}</button></div>
+  ${FV.ch==='def'?'<p class="foot" style="margin:12px 0 0">テストの「定義式」問題（5問くらい）で書かされそうな式だけ集めたよ。定義を書く→その式で解く、の形で出る（12/15 先生連絡）。暗記モードで式を隠して、名前だけ見て書けるか試そう。</p>':''}
   </div><div id="fbody" class="mainc"></div>`,()=>sideHTML({advice:'各公式の下の文が<b>その式が言ってること</b>。テスト直前は上から眺めるだけでもOK。暗記モードで式を隠して、名前から式を書けるか試そう。'}));
   const body=()=>{const q=FV.q.trim().toLowerCase();let n=0;
-    const hit=(c,g,f)=>(FV.ch!=='pair'||isPair(g,f))&&(!q||[f.name,f.mean,f.tex,g.group,c.title].some(x=>x&&String(x).toLowerCase().includes(q)));
-    const html=L.filter(c=>!FV.ch||FV.ch==='pair'||c.id===FV.ch).map(c=>{const gs=c.formulas.map(g=>[g,g.items.filter(f=>hit(c,g,f))]).filter(x=>x[1].length);if(!gs.length)return '';
+    const hit=(c,g,f)=>(FV.ch!=='pair'||isPair(g,f))&&(FV.ch!=='def'||isDef(c,f))&&(!q||[f.name,f.mean,f.tex,g.group,c.title].some(x=>x&&String(x).toLowerCase().includes(q)));
+    const html=L.filter(c=>!FV.ch||FV.ch==='pair'||FV.ch==='def'||c.id===FV.ch).map(c=>{const gs=c.formulas.map(g=>[g,g.items.filter(f=>hit(c,g,f))]).filter(x=>x[1].length);if(!gs.length)return '';
       return `<div class="fsec"><span class="no">${c.label||'STAGE '+c.no}</span><h2>${esc(c.title)}</h2><button class="to" onclick="go('${c.id}')">この章へ →</button></div>`+
       gs.map(([g,it])=>`<h3 class="fgh">${g.group}</h3><div class="fgrid">${it.map(f=>{n++;return `<div class="fcard"><div class="fn">${f.name}</div><div class="fm">$$${f.tex}$$${FV.hide?'<button class="cover">タップで表示</button>':''}</div><div class="mean">${tx(f.mean)}</div>${yg(f.yougo)}</div>`}).join('')}</div>`).join('')}).join('');
     const el=$('#fbody');el.innerHTML=n?html:`<div class="box" style="text-align:center"><h3>「${esc(FV.q)}」に当てはまる公式はなかったよ</h3><p>言葉を短くするか、章の絞り込みを「すべて」にしてみて。</p></div>`;
