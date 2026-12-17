@@ -248,6 +248,8 @@ svg text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
 .wprog{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;color:var(--mute);font-size:13.5px}
 .wtag{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:2px 9px;background:var(--pri2);color:var(--pri)}
 .wtag.k{background:var(--goodbg);color:var(--good)}
+.wstar{color:#f59e0b;letter-spacing:1px;font-size:12px;white-space:nowrap}
+.wstar .o{color:var(--line2)}
 .wlist{display:grid;gap:10px;margin-bottom:18px}
 .wrow{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;text-align:left;width:100%;box-shadow:var(--sh)}
 .wrow .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -552,28 +554,34 @@ function practice(c,el){
   };draw();
 }
 // ===== 単語対策 =====
-const WV={view:'card',rev:false,cats:[],shuf:false,yet:false,hide:false,q:''};
+const WV={view:'card',rev:false,cats:[],shuf:false,likely:false,yet:false,hide:false,q:''};
 Object.assign(WV,S.wv||{});
-const wsave=()=>{S.wv={view:WV.view,rev:WV.rev,cats:WV.cats,shuf:WV.shuf,yet:WV.yet,hide:WV.hide};save()};
+const wsave=()=>{S.wv={view:WV.view,rev:WV.rev,cats:WV.cats,shuf:WV.shuf,likely:WV.likely,yet:WV.yet,hide:WV.hide};save()};
 if(!S.wk)S.wk={};
 const wid=w=>w[0]+':'+w[1];
 const wcat=id=>window.WCAT.find(c=>c.id===id);
 const wtx=s=>esc(s);
+// 出やすさ（words.js の WPRI）。無い単語は3。並びは 出やすさ↓ → 答えが短い順
+const wpri=w=>(window.WPRI&&window.WPRI[wid(w)])||3;
+const wstar=w=>{const n=wpri(w);return `<span class="wstar" title="出やすさ ${n}/5">${'★'.repeat(n)}<span class="o">${'★'.repeat(5-n)}</span></span>`};
+const wlen=w=>w[3].replace(/\$[^$]*\$/g,'xxxx').length;
+const wsortL=L=>L.map((w,i)=>[w,i]).sort((a,b)=>wpri(b[0])-wpri(a[0])||wlen(a[0])-wlen(b[0])||a[1]-b[1]).map(x=>x[0]);
 function wpool(){let L=window.WORDS.filter(w=>!WV.cats.length||WV.cats.includes(w[0]));if(WV.yet)L=L.filter(w=>!S.wk[wid(w)]);return L}
 let wdeck=[],wi=0,wflip=false,wq=null;
-function wdeal(){const L=wpool();wdeck=L.map((_,i)=>i);if(WV.shuf){for(let i=wdeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wdeck[i],wdeck[j]]=[wdeck[j],wdeck[i]]}}wdeck=wdeck.map(i=>L[i]);wi=0;wflip=false;wq=null}
+function wdeal(){const L=wpool();wdeck=L.map((_,i)=>i);if(WV.shuf){for(let i=wdeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wdeck[i],wdeck[j]]=[wdeck[j],wdeck[i]]}}wdeck=wdeck.map(i=>L[i]);if(WV.likely&&!WV.shuf)wdeck=wsortL(wdeck);wi=0;wflip=false;wq=null}
 function words(){
   const all=window.WORDS,known=all.filter(w=>S.wk[wid(w)]).length;
   const cnt=id=>all.filter(w=>w[0]===id).length;
   page(phead('単語帳','単語帳','「〜とは何か説明せよ」系の用語問題対策。授業資料に出てきた言葉を分野ごとにまとめたよ。上の段が<b>テストで書く答え</b>、黄色い段が<b>かみくだいた意味</b>。',`<span class="tag xpt num">覚えた ${known} / ${all.length}</span>`,`<nav class="seg tabs">${[['card','フラッシュカード'],['quiz','4択クイズ'],['list','単語一覧']].map(([k,l])=>`<button data-v="${k}" class="${WV.view===k?'on':''}">${l}</button>`).join('')}</nav>`)+`<div class="panel" style="padding-block:16px"><div class="chips" id="wchips"><button class="chip ${WV.cats.length?'':'on'}" data-c="">すべて<small>${all.length}</small></button>${window.WCAT.map(c=>`<button class="chip ${WV.cats.includes(c.id)?'on':''}" data-c="${c.id}">${c.t}<small>${cnt(c.id)}</small></button>`).join('')}</div>
-  <div class="tool">${WV.view!=='list'?`<button class="tbtn on" id="wrev">${WV.rev?'意味 → 単語':'単語 → 意味'}　⇄ 反転</button><button class="tbtn ${WV.shuf?'on':''}" id="wshuf">🔀 シャッフル${WV.shuf?'中（押すと混ぜ直す）':''}</button>${WV.shuf?'<button class="tbtn" id="wunshuf">順番どおりに戻す</button>':''}<button class="tbtn ${WV.yet?'on':''}" id="wyet">まだの単語だけ</button>`:`<input class="wsrch" id="wsrch" type="search" placeholder="単語や意味で検索" value="${esc(WV.q)}"><button class="tbtn ${WV.hide?'on':''}" id="whide">${WV.hide?'意味を隠し中（タップで表示）':'意味を隠す'}</button>`}</div>
-  </div><div id="wbody"></div>`,()=>sideHTML({advice:'カードは「単語→意味」で慣れたら「⇄ 反転」で意味から単語を言えるか試そう。「まだの単語だけ」で苦手を集中的に回せるよ。'}));
+  <div class="tool">${WV.view!=='list'?`<button class="tbtn on" id="wrev">${WV.rev?'意味 → 単語':'単語 → 意味'}　⇄ 反転</button><button class="tbtn ${WV.likely?'on':''}" id="wlikely">⭐ 出そうな順</button><button class="tbtn ${WV.shuf?'on':''}" id="wshuf">🔀 シャッフル${WV.shuf?'中（押すと混ぜ直す）':''}</button>${WV.shuf||WV.likely?'<button class="tbtn" id="wunshuf">資料の順に戻す</button>':''}<button class="tbtn ${WV.yet?'on':''}" id="wyet">まだの単語だけ</button>`:`<input class="wsrch" id="wsrch" type="search" placeholder="単語や意味で検索" value="${esc(WV.q)}"><button class="tbtn ${WV.likely?'on':''}" id="wlikely">⭐ 出そうな順</button><button class="tbtn ${WV.hide?'on':''}" id="whide">${WV.hide?'意味を隠し中（タップで表示）':'意味を隠す'}</button>`}</div>
+  </div><div id="wbody"></div>`,()=>sideHTML({advice:'時間がないときは「⭐ 出そうな順」で★の多い単語から。★は資料に定義がはっきりある・難しすぎない・答えが短い・後期の中心（ラプラス/z変換）ほど多くつけたよ。カードは「単語→意味」で慣れたら「⇄ 反転」で意味から単語を言えるか試そう。「まだの単語だけ」で苦手を集中的に回せるよ。'}));
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{WV.view=b.dataset.v;wsave();wdeal();words()});
   document.querySelectorAll('#wchips .chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(!c)WV.cats=[];else{WV.cats=WV.cats.includes(c)?WV.cats.filter(x=>x!==c):[...WV.cats,c];if(WV.cats.length===window.WCAT.length)WV.cats=[]}wsave();wdeal();words()});
   const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
   on('wrev',()=>{WV.rev=!WV.rev;wsave();wflip=false;wq=null;words()});
-  on('wshuf',()=>{WV.shuf=true;wsave();wdeal();words();toast('シャッフルしたよ')});
-  on('wunshuf',()=>{WV.shuf=false;wsave();wdeal();words()});
+  on('wshuf',()=>{WV.shuf=true;WV.likely=false;wsave();wdeal();words();toast('シャッフルしたよ')});
+  on('wunshuf',()=>{WV.shuf=false;WV.likely=false;wsave();wdeal();words()});
+  on('wlikely',()=>{WV.likely=!WV.likely;if(WV.likely)WV.shuf=false;wsave();wdeal();words();if(WV.likely)toast('出そうな単語から並べたよ')});
   on('wyet',()=>{WV.yet=!WV.yet;wsave();wdeal();words()});
   on('whide',()=>{WV.hide=!WV.hide;wsave();words()});
   const sr=$('#wsrch');if(sr)sr.oninput=()=>{WV.q=sr.value;wlist($('#wbody'))};
@@ -592,7 +600,7 @@ function wcardv(el){
   const mean=`<div class="mid">${wtx(w[3])}</div><div class="easy">${wtx(w[4])}</div>`;
   const front=WV.rev?mean.replace(/<div class="easy">[\s\S]*$/,''):term;
   const back=WV.rev?term+`<div class="easy">${wtx(w[4])}</div>`:mean;
-  el.innerHTML=`<div class="wprog"><span class="num">${wi+1} / ${wdeck.length}</span><span>${k?'<span class="wtag k">覚えた</span> ':''}<span class="wtag">${c.t}</span></span></div>
+  el.innerHTML=`<div class="wprog"><span class="num">${wi+1} / ${wdeck.length}</span><span>${wstar(w)} ${k?'<span class="wtag k">覚えた</span> ':''}<span class="wtag">${c.t}</span></span></div>
   <button class="wcard ${wflip?'flip':''}" id="wc" aria-label="カードをめくる"><div class="in"><div class="face"><div class="lab2"><span>${WV.rev?'この意味の単語は？':'この単語の意味は？'}</span></div>${front}<div class="hint">タップでめくる</div></div><div class="face back"><div class="lab2"><span>${WV.rev?'答え（単語）':'答え（テストで書く意味）'}</span></div>${back}</div></div></button>
   <div class="wnav"><button class="nextbtn alt nav" id="wprev" ${wi?'':'disabled'}>←</button><button class="nextbtn ng" id="wng">✗ まだ</button><button class="nextbtn ok" id="wok">✓ 覚えた</button><button class="nextbtn alt nav" id="wnext">→</button></div>
   <p class="foot" style="margin-top:12px">めくって答えを確認してから「覚えた／まだ」を押すと次へ進むよ。キーボードなら スペース＝めくる、← →＝移動。</p>`;
@@ -622,7 +630,7 @@ function wquiz(el){
 function wlist(el){
   const q=WV.q.trim().toLowerCase();
   const L=window.WORDS.filter(w=>(!WV.cats.length||WV.cats.includes(w[0]))&&(!q||(w[1]+w[2]+w[3]+w[4]).toLowerCase().includes(q)));
-  el.innerHTML=window.WCAT.filter(c=>L.some(w=>w[0]===c.id)).map(c=>`<h2 class="termh">${c.t} <small style="color:var(--mute);font-size:13px;font-weight:500">${c.s}</small></h2><div class="wlist">${L.filter(w=>w[0]===c.id).map(w=>{const i=window.WORDS.indexOf(w),k=S.wk[wid(w)];return `<div class="wrow"><div class="h"><b>${wtx(w[1])}</b><small>${wtx(w[2])}</small><button class="mk ${k?'k':''}" data-i="${i}">${k?'✓ 覚えた':'まだ'}</button></div><div class="m ${WV.hide?'hid':''}" data-i="${i}">${wtx(w[3])}</div><div class="easy" ${WV.hide?'hidden':''}>${wtx(w[4])}</div></div>`}).join('')}</div>`).join('')||'<p>見つからなかったよ。</p>';
+  el.innerHTML=window.WCAT.filter(c=>L.some(w=>w[0]===c.id)).map(c=>`<h2 class="termh">${c.t} <small style="color:var(--mute);font-size:13px;font-weight:500">${c.s}</small></h2><div class="wlist">${(WV.likely?wsortL:x=>x)(L.filter(w=>w[0]===c.id)).map(w=>{const i=window.WORDS.indexOf(w),k=S.wk[wid(w)];return `<div class="wrow"><div class="h"><b>${wtx(w[1])}</b><small>${wtx(w[2])}</small>${wstar(w)}<button class="mk ${k?'k':''}" data-i="${i}">${k?'✓ 覚えた':'まだ'}</button></div><div class="m ${WV.hide?'hid':''}" data-i="${i}">${wtx(w[3])}</div><div class="easy" ${WV.hide?'hidden':''}>${wtx(w[4])}</div></div>`}).join('')}</div>`).join('')||'<p>見つからなかったよ。</p>';
   math(el);
   el.querySelectorAll('.mk').forEach(b=>b.onclick=()=>{const w=window.WORDS[+b.dataset.i];const k=!S.wk[wid(w)];wmark(w,k);b.classList.toggle('k',k);b.textContent=k?'✓ 覚えた':'まだ'});
   el.querySelectorAll('.m.hid').forEach(m=>m.onclick=()=>{m.classList.remove('hid');m.nextElementSibling.hidden=false});
