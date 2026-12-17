@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>図・グラフ 出そうな順まとめ</title>
+<meta name="claude:search" content="信号処理の授業資料に出てくる図とグラフを、テストで図示・概形問題として出そうな順に並べた学習ページ。sinc関数、指数関数のスペクトル、収束領域、s平面とz平面、DFTの棒グラフなどをSVGで描き直し、描くときのポイントと理由を添えている。図をぼかして手描き練習ができる。">
 <style>
 :root{--bg:#f1f3f6;--card:#fff;--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--blue:#2563eb;--red:#dc2626;--green:#16a34a;--orange:#ea580c;--violet:#7c3aed;--fillb:rgba(37,99,235,.13);--fillr:rgba(220,38,38,.10);--fillg:rgba(22,163,74,.12)}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b22;--ink:#e5e7eb;--sub:#9ca3af;--line:#2a2f3a;--blue:#60a5fa;--red:#f87171;--green:#4ade80;--orange:#fb923c;--violet:#a78bfa;--fillb:rgba(96,165,250,.16);--fillr:rgba(248,113,113,.13);--fillg:rgba(74,222,128,.12)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--card:#181b22;--ink:#e5e7eb;--sub:#9ca3af;--line:#2a2f3a;--blue:#60a5fa;--red:#f87171;--green:#4ade80;--orange:#fb923c;--violet:#a78bfa;--fillb:rgba(96,165,250,.16);--fillr:rgba(248,113,113,.13);--fillg:rgba(74,222,128,.12)}}
+:root[data-theme=dark]{--bg:#0f1115;--card:#181b22;--ink:#e5e7eb;--sub:#9ca3af;--line:#2a2f3a;--blue:#60a5fa;--red:#f87171;--green:#4ade80;--orange:#fb923c;--violet:#a78bfa;--fillb:rgba(96,165,250,.16);--fillr:rgba(248,113,113,.13);--fillg:rgba(74,222,128,.12)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;line-height:1.7;font-size:15px}
 header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
